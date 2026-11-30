@@ -1,0 +1,7 @@
+id: identities/lookup-ai-coworker-by-username
+description: Usernames are unique across users and AI coworkers, so an AI coworker is found by username too.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { username: conformance.reviewer }
+    expect: { result: { id: "{{ .aiCoworker.id }}", kind: AI_COWORKER } }

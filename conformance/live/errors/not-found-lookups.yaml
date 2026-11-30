@@ -1,0 +1,13 @@
+id: errors/not-found-lookups
+description: A username, unique attribute value or group code that matches nothing is not_found.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { username: conformance.nobody }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }
+  - call: getIdentity
+    args: { attribute: "{{ .attributes.badge.id }}", value: B-999 }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }
+  - call: getGroup
+    args: { code: conformance-nothing }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }

@@ -1,0 +1,10 @@
+id: errors/not-found-other-tenant
+description: Another tenant's identity is not found, never returned.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .otherTenant.userId }}" }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }
+  - call: getIdentities
+    args: { ids: ["{{ .otherTenant.userId }}"] }
+    expect: { result: { identities: null, missingIds: ["{{ .otherTenant.userId }}"] } }

@@ -1,0 +1,13 @@
+id: identities/get-ai-coworker
+description: An AI coworker is returned by ID, with its username and description.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .aiCoworker.id }}" }
+    expect:
+      result:
+        id: "{{ .aiCoworker.id }}"
+        kind: AI_COWORKER
+        username: conformance.reviewer
+        displayName: Conformance Reviewer
+        description: Reviews conformance runs

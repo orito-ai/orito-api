@@ -1,0 +1,10 @@
+id: identities/lookup-by-unique-attribute
+description: A user is found by the value of a unique attribute, of string and of integer type.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { attribute: "{{ .attributes.badge.id }}", value: B-200 }
+    expect: { result: { id: "{{ .users.bob.id }}" } }
+  - call: getIdentity
+    args: { attribute: "{{ .attributes.seat.id }}", value: "101" }
+    expect: { result: { id: "{{ .users.alice.id }}" } }

@@ -1,0 +1,16 @@
+id: identities/list-by-group-direct-only
+description: The group filter matches direct members only, not members of sub-groups.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentities
+    args: { groupIds: ["{{ .groups.parent.id }}"] }
+    expect:
+      result:
+        identities: [{ id: "{{ .users.alice.id }}" }, { id: "{{ .users.bob.id }}" }]
+        page: { totalItems: 2, hasMore: false }
+  - call: getIdentities
+    args: { groupIds: ["{{ .groups.child.id }}"] }
+    expect:
+      result:
+        identities: [{ id: "{{ .users.carol.id }}" }]
+        page: { totalItems: 1, hasMore: false }

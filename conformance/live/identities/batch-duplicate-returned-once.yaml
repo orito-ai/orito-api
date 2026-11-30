@@ -1,0 +1,8 @@
+id: identities/batch-duplicate-returned-once
+description: An ID named twice in one batch is returned once.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentities
+    args: { ids: ["{{ .users.alice.id }}", "{{ .users.alice.id }}"] }
+    expect:
+      result: { identities: [{ id: "{{ .users.alice.id }}" }], missingIds: null }

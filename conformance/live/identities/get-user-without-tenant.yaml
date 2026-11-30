@@ -1,0 +1,7 @@
+id: identities/get-user-without-tenant
+description: An ID without its @tenant is accepted, and the identity comes back with the tenant.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .users.alice.localId }}" }
+    expect: { result: { id: "{{ .users.alice.id }}", kind: USER } }

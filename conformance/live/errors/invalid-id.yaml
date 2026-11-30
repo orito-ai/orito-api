@@ -1,0 +1,10 @@
+id: errors/invalid-id
+description: An ID in no form the API knows is invalid_argument, with INVALID_ID, alone or in a batch.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: not-an-identity }
+    expect: { error: { class: InvalidArgument, code: invalid_argument, httpStatus: 400, serverReasons: [INVALID_ID] } }
+  - call: getIdentities
+    args: { ids: ["{{ .users.alice.id }}", not-an-identity] }
+    expect: { error: { class: InvalidArgument, code: invalid_argument, serverReasons: [INVALID_ID] } }

@@ -17,6 +17,9 @@ var files embed.FS
 //go:embed conformance/cases
 var cases embed.FS
 
+//go:embed conformance/live
+var liveCases embed.FS
+
 // FS returns the schema files, rooted like this repository: proto/... and
 // contract/contract.yaml.
 func FS() fs.FS { return files }
@@ -25,3 +28,8 @@ func FS() fs.FS { return files }
 // conformance/cases/<area>/<name>.yaml. orito-mock serves them, so cases and
 // mock always come from the same release.
 func Cases() fs.FS { return cases }
+
+// LiveCases returns the live conformance cases, rooted like this repository:
+// conformance/live/<area>/<name>.yaml, with their README and example
+// variables and profiles. orito-mock -live runs them by default.
+func LiveCases() fs.FS { return liveCases }

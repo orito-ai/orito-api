@@ -1,0 +1,7 @@
+id: identities/lookup-by-username
+description: A user is found by username.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { username: conformance.alice }
+    expect: { result: { id: "{{ .users.alice.id }}", kind: USER } }

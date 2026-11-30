@@ -1,0 +1,15 @@
+id: identities/list-all-kinds-ordered
+description: A list of every kind is ordered by display name, then ID, across kinds.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentities
+    args: { keyword: Conformance }
+    expect:
+      result:
+        identities:
+          - { id: "{{ .users.alice.id }}", kind: USER }
+          - { id: "{{ .users.bob.id }}", kind: USER }
+          - { id: "{{ .bot.id }}", kind: BOT }
+          - { id: "{{ .users.carol.id }}", kind: USER }
+          - { id: "{{ .aiCoworker.id }}", kind: AI_COWORKER }
+        page: { page: 0, totalItems: 5, hasMore: false }

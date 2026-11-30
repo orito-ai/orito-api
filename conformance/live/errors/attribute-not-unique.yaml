@@ -1,0 +1,7 @@
+id: errors/attribute-not-unique
+description: A lookup by an attribute that isn't unique is invalid_argument, with ATTRIBUTE_NOT_UNIQUE.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { attribute: "{{ .attributes.office.id }}", value: Tokyo }
+    expect: { error: { class: InvalidArgument, code: invalid_argument, httpStatus: 400, serverReasons: [ATTRIBUTE_NOT_UNIQUE] } }

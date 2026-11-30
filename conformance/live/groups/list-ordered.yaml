@@ -1,0 +1,10 @@
+id: groups/list-ordered
+description: Groups at every level are listed by display name, then ID.
+client: { scopes: [directory.read] }
+steps:
+  - call: getGroups
+    args: { keyword: Conformance }
+    expect:
+      result:
+        groups: [{ id: "{{ .groups.parent.id }}" }, { id: "{{ .groups.child.id }}" }]
+        page: { page: 0, totalItems: 2, hasMore: false }

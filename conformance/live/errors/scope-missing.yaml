@@ -1,0 +1,7 @@
+id: errors/scope-missing
+description: A token without directory.read is permission_denied, with SCOPE_MISSING, and isn't retried.
+client: { profile: noscope }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .users.alice.id }}" }
+    expect: { error: { class: PermissionDenied, code: permission_denied, httpStatus: 403, serverReasons: [SCOPE_MISSING], retryable: false } }
