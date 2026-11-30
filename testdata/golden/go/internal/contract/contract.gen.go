@@ -198,7 +198,6 @@ const (
 const (
 	DefaultPageSize      = 50
 	MaxPageSize          = 200
-	UserIDsPerRequest    = 200
 	MaxConcurrentLookups = 8
 )
 
@@ -232,6 +231,21 @@ const (
 	SDKCodeInvalidArgument  = "invalid_argument"
 	SDKCodeInternal         = "internal"
 	SDKCodeUnknown          = "unknown"
+)
+
+// Reasons the server may send in the X-Error-Reason header. A later version
+// may add more.
+const (
+	ServerReasonAttributeNotUnique    = "ATTRIBUTE_NOT_UNIQUE"
+	ServerReasonBatchSize             = "BATCH_SIZE"
+	ServerReasonInvalidAttributeValue = "INVALID_ATTRIBUTE_VALUE"
+	ServerReasonInvalidID             = "INVALID_ID"
+	ServerReasonInvalidPaging         = "INVALID_PAGING"
+	ServerReasonMissingArgument       = "MISSING_ARGUMENT"
+	ServerReasonRateLimited           = "RATE_LIMITED"
+	ServerReasonResourceNotFound      = "RESOURCE_NOT_FOUND"
+	ServerReasonScopeMissing          = "SCOPE_MISSING"
+	ServerReasonTenantSuspended       = "TENANT_SUSPENDED"
 )
 
 // SDKCodeForWireCode returns the public error code for a wire code. The

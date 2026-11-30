@@ -379,6 +379,7 @@ class PagingResponse:
     next_page: int | None
     total_pages: int
     total_items: int
+    unbounded: bool
 
 
 def decode_paging_response(d: Mapping[str, Any]) -> PagingResponse:
@@ -387,6 +388,7 @@ def decode_paging_response(d: Mapping[str, Any]) -> PagingResponse:
         next_page=decode.optional(d, "nextPage", decode.int32),
         total_pages=decode.int32(d, "totalPages"),
         total_items=decode.int64(d, "totalItems") or 0,
+        unbounded=decode.boolean(d, "unbounded"),
     )
 
 

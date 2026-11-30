@@ -38,6 +38,20 @@ SDK_CODE_INVALID_ARGUMENT: Final = "invalid_argument"
 SDK_CODE_INTERNAL: Final = "internal"
 SDK_CODE_UNKNOWN: Final = "unknown"
 
+# Reasons the server may send in the X-Error-Reason header. A later version may
+# add more.
+SERVER_REASON_ATTRIBUTE_NOT_UNIQUE: Final = "ATTRIBUTE_NOT_UNIQUE"
+SERVER_REASON_BATCH_SIZE: Final = "BATCH_SIZE"
+SERVER_REASON_INVALID_ATTRIBUTE_VALUE: Final = "INVALID_ATTRIBUTE_VALUE"
+SERVER_REASON_INVALID_ID: Final = "INVALID_ID"
+SERVER_REASON_INVALID_PAGING: Final = "INVALID_PAGING"
+SERVER_REASON_MISSING_ARGUMENT: Final = "MISSING_ARGUMENT"
+SERVER_REASON_RATE_LIMITED: Final = "RATE_LIMITED"
+SERVER_REASON_RESOURCE_NOT_FOUND: Final = "RESOURCE_NOT_FOUND"
+SERVER_REASON_SCOPE_MISSING: Final = "SCOPE_MISSING"
+SERVER_REASON_TENANT_SUSPENDED: Final = "TENANT_SUSPENDED"
+
+
 # Production endpoints. Each is the default of a client option.
 PRODUCTION_BASE_URL: Final = "https://api.orito.ai"
 PRODUCTION_TOKEN_URL: Final = "https://auth.orito.ai/api/oauth2/token"
@@ -184,7 +198,6 @@ SUBJECT_PREFIX_APP: Final = "app-"
 # Directory paging and bulk lookups.
 DEFAULT_PAGE_SIZE: Final = 50
 MAX_PAGE_SIZE: Final = 200
-USER_IDS_PER_REQUEST: Final = 200
 MAX_CONCURRENT_LOOKUPS: Final = 8
 
 _SDK_CODE_FOR_WIRE_CODE: Final[Mapping[str, str]] = MappingProxyType(

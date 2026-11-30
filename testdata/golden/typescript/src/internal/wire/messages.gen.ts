@@ -323,6 +323,7 @@ export interface PagingResponse {
   readonly nextPage: number | undefined;
   readonly totalPages: number;
   readonly totalItems: bigint;
+  readonly unbounded: boolean;
 }
 
 export function decodePagingResponse(d: decode.JSONObject): PagingResponse {
@@ -331,6 +332,7 @@ export function decodePagingResponse(d: decode.JSONObject): PagingResponse {
     nextPage: decode.optional(d, "nextPage", decode.int32),
     totalPages: decode.int32(d, "totalPages"),
     totalItems: decode.int64(d, "totalItems") ?? 0n,
+    unbounded: decode.boolean(d, "unbounded"),
   };
 }
 

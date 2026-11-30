@@ -1,0 +1,21 @@
+id: paging/unbounded-list-all-follows-next-page
+description: Listing every match of an unbounded list follows nextPage past the totalPages the server reported.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: listAllIdentities
+    args: { keyword: a }
+    expect:
+      result: { items: [{ id: u-user-1@tenant-1 }, { id: u-user-2@tenant-1 }] }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
+    request: { json: { keyword: a, paging: { pageSize: 200 } } }
+    respond:
+      json:
+        identities: [{ id: u-user-1@tenant-1, kind: KIND_USER, user: {} }]
+        paging: { pageSize: 200, nextPage: 1, totalPages: 1, totalItems: "1", unbounded: true }
+  - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
+    request: { json: { keyword: a, paging: { page: 1, pageSize: 200 } } }
+    respond:
+      json:
+        identities: [{ id: u-user-2@tenant-1, kind: KIND_USER, user: {} }]
+        paging: { pageSize: 200, totalPages: 2, totalItems: "2" }

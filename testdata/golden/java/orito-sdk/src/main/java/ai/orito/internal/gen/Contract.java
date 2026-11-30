@@ -37,6 +37,18 @@ public final class Contract {
   public static final String SDK_CODE_INTERNAL = "internal";
   public static final String SDK_CODE_UNKNOWN = "unknown";
 
+  // Reasons the server may send in the X-Error-Reason header. A later version may add more.
+  public static final String SERVER_REASON_ATTRIBUTE_NOT_UNIQUE = "ATTRIBUTE_NOT_UNIQUE";
+  public static final String SERVER_REASON_BATCH_SIZE = "BATCH_SIZE";
+  public static final String SERVER_REASON_INVALID_ATTRIBUTE_VALUE = "INVALID_ATTRIBUTE_VALUE";
+  public static final String SERVER_REASON_INVALID_ID = "INVALID_ID";
+  public static final String SERVER_REASON_INVALID_PAGING = "INVALID_PAGING";
+  public static final String SERVER_REASON_MISSING_ARGUMENT = "MISSING_ARGUMENT";
+  public static final String SERVER_REASON_RATE_LIMITED = "RATE_LIMITED";
+  public static final String SERVER_REASON_RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND";
+  public static final String SERVER_REASON_SCOPE_MISSING = "SCOPE_MISSING";
+  public static final String SERVER_REASON_TENANT_SUSPENDED = "TENANT_SUSPENDED";
+
   // Production endpoints. Each is the default of a client option.
   public static final String PRODUCTION_BASE_URL = "https://api.orito.ai";
   public static final String PRODUCTION_TOKEN_URL = "https://auth.orito.ai/api/oauth2/token";
@@ -157,7 +169,6 @@ public final class Contract {
   // Directory paging and bulk lookups.
   public static final int DEFAULT_PAGE_SIZE = 50;
   public static final int MAX_PAGE_SIZE = 200;
-  public static final int USER_IDS_PER_REQUEST = 200;
   public static final int MAX_CONCURRENT_LOOKUPS = 8;
 
   /** Whether a call that failed with the wire code may be retried. */

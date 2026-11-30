@@ -192,7 +192,6 @@ const (
 const (
 	DefaultPageSize      = {{.Directory.DefaultPageSize}}
 	MaxPageSize          = {{.Directory.MaxPageSize}}
-	UserIDsPerRequest    = {{.Directory.UserIDsPerRequest}}
 	MaxConcurrentLookups = {{.Directory.MaxConcurrentLookups}}
 )
 
@@ -219,6 +218,14 @@ const (
 )
 
 {{end -}}
+// Reasons the server may send in the X-Error-Reason header. A later version
+// may add more.
+const (
+{{- range sorted .Errors.ServerReasons}}
+	ServerReason{{camel (lower .Key)}} = {{q .Key}}
+{{- end}}
+)
+
 // SDKCodeForWireCode returns the public error code for a wire code. The
 // caller's own cancellation is not a wire error and never reaches here.
 func SDKCodeForWireCode(wireCode string) string {

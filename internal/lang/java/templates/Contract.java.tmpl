@@ -24,6 +24,11 @@ public final class Contract {
 {{str (printf "REASON_%s" (upper .Key)) .Value}}
 {{- end}}
 {{end}}
+  // Reasons the server may send in the X-Error-Reason header. A later version may add more.
+{{- range sorted .Errors.ServerReasons}}
+{{str (printf "SERVER_REASON_%s" (upper .Key)) .Key}}
+{{- end}}
+
   // Production endpoints. Each is the default of a client option.
 {{str "PRODUCTION_BASE_URL" .Endpoints.Production.BaseURL}}
 {{str "PRODUCTION_TOKEN_URL" .Endpoints.Production.TokenURL}}
@@ -142,7 +147,6 @@ public final class Contract {
   // Directory paging and bulk lookups.
 {{int "DEFAULT_PAGE_SIZE" .Directory.DefaultPageSize}}
 {{int "MAX_PAGE_SIZE" .Directory.MaxPageSize}}
-{{int "USER_IDS_PER_REQUEST" .Directory.UserIDsPerRequest}}
 {{int "MAX_CONCURRENT_LOOKUPS" .Directory.MaxConcurrentLookups}}
 
   /** Whether a call that failed with the wire code may be retried. */
