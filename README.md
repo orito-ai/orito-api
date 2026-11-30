@@ -10,11 +10,15 @@ messages on the wire, and the constants around them (headers, error codes, retry
 settings). A generator turns it into the internal layer of each SDK. The SDKs' public APIs stay
 hand-written.
 
-**Status:** pre-release. `orito-sdkgen -lang go|typescript|python|java` generates, for each SDK,
-the procedure paths and limits, the contract constants, and the wire messages with their decoders
-(and, where the language needs them, encoders). Each SDK's hand-written JSON getters stay in the
-SDK; the generated code calls them. `cmd/orito-mock` and `conformance/cases` are the conformance
-suite all four SDKs run. Design documents live in `design/`.
+**Status:** pre-release. The API is defined here but not served yet, and its production endpoints
+in `contract/contract.yaml` will change before the first SDK release. Until v1.0.0, a minor
+release may contain breaking changes.
+
+`orito-sdkgen -lang go|typescript|python|java` generates, for each SDK, the procedure paths and
+limits, the contract constants, and the wire messages with their decoders (and, where the language
+needs them, encoders). Each SDK's hand-written JSON getters stay in the SDK; the generated code
+calls them. `cmd/orito-mock` and `conformance/` are the conformance suite all four SDKs run.
+Design documents live in `design/`.
 
 ## Layout
 
@@ -24,10 +28,31 @@ suite all four SDKs run. Design documents live in `design/`.
 | `proto/orito/api/type/v1/` | The public API: types every `orito.api` domain shares, such as paging |
 | `proto/orito/sdk/v1/options.proto` | Custom options for SDK-only facts: each RPC's scope and batch limit |
 | `contract/contract.yaml` | Constants that aren't tied to one RPC, validated by `contract/contract.schema.json` |
+| `conformance/cases/` | Cases every SDK runs against `orito-mock`, which replays the server's side ([conformance/README.md](conformance/README.md)) |
+| `conformance/live/` | Cases that run the SDKs against a real deployment, and the test tenant they expect ([conformance/live/README.md](conformance/live/README.md)) |
+| `design/` | Design documents: why the API looks the way it does |
 
 The `orito.api.*` packages are the public API the SDKs call (`design/public-api.md`). This
 repository is their source of truth, and the prefix is reserved for them: no other package,
 public or internal, may use it. `orito-sdkgen` generates only their services.
+
+## Using a release
+
+Each release is a Go module tag. The generator and the mock embed the schema and the cases of
+their release, so pinning one version pins all of them. An SDK keeps the version it uses in a file
+and runs:
+
+```sh
+go run github.com/orito-ai/orito-api/cmd/orito-sdkgen@vX.Y.Z -lang go -out .   # regenerate the SDK's internal layer
+go run github.com/orito-ai/orito-api/cmd/orito-sdkgen@vX.Y.Z -lang go -out . -check   # fail if it is out of date
+go run github.com/orito-ai/orito-api/cmd/orito-mock@vX.Y.Z    # the conformance mock, for the SDK's runner
+```
+
+To check a deployment of the API with the SDKs' runners, run the live cases:
+
+```sh
+go run github.com/orito-ai/orito-api/cmd/orito-mock@vX.Y.Z -live profiles.json -vars vars.json
+```
 
 ## Development
 
