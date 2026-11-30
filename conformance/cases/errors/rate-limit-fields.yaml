@@ -1,0 +1,22 @@
+id: errors/rate-limit-fields
+description: A rate-limited error carries the limit, remaining, reset and Retry-After the server sent.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error:
+        class: RateLimited
+        code: rate_limited
+        httpStatus: 429
+        rateLimit: { limit: 100, remaining: 0, reset: 2026-10-06T12:01:00Z, retryAfter: 2026-10-06T12:01:00Z }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      status: 429
+      headers:
+        X-Ratelimit-Limit: "100"
+        X-Ratelimit-Remaining: "0"
+        X-Ratelimit-Reset: "1791288060"
+        Retry-After: "Tue, 06 Oct 2026 12:01:00 GMT"
+      json: { code: resource_exhausted, message: slow down }

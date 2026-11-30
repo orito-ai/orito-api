@@ -1,0 +1,13 @@
+id: token/invalid-grant-is-permission-denied
+description: An invalid_grant token response is an authorization problem fixed in the admin console, so it is PermissionDenied.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: PermissionDenied, code: permission_denied }
+exchanges:
+  - token: {}
+    respond:
+      status: 400
+      json: { error: invalid_grant }

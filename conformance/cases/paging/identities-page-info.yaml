@@ -1,0 +1,17 @@
+id: paging/identities-page-info
+description: A page of identities reports its page, size, total and whether more follow.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentities
+    args: { keyword: a, page: 1, pageSize: 2 }
+    expect:
+      result:
+        identities: [{ id: u-user-3@tenant-1 }]
+        page: { page: 1, pageSize: 2, totalItems: 3, hasMore: false }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
+    request: { json: { keyword: a, paging: { page: 1, pageSize: 2 } } }
+    respond:
+      json:
+        identities: [{ id: u-user-3@tenant-1, kind: KIND_USER, user: {} }]
+        paging: { pageSize: 2, totalPages: 2, totalItems: "3" }

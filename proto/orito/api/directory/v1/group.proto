@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package orito.api.directory.v1;
+
+// Group is a directory group. Its members are not listed here; each user's
+// groups are on UserDetails.
+message Group {
+  // Opaque and unique within the tenant. Don't parse it.
+  string id = 1;
+  string display_name = 2;
+  // A tenant-chosen code, unique within the tenant. Absent if not set.
+  optional string code = 3;
+  string description = 4;
+  // Absent for a top-level group.
+  optional string parent_id = 5;
+}

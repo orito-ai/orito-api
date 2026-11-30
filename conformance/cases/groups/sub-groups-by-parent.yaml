@@ -1,0 +1,17 @@
+id: groups/sub-groups-by-parent
+description: A group's sub-groups are listed with ListGroups filtered on its ID.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getGroups
+    args: { parentId: group-1, pageSize: 10 }
+    expect:
+      result:
+        groups: [{ id: group-2, parentId: group-1 }]
+        page: { page: 0, pageSize: 10, totalItems: 1, hasMore: false }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/ListGroups
+    request: { json: { parentId: group-1, paging: { pageSize: 10 } } }
+    respond:
+      json:
+        groups: [{ id: group-2, displayName: Platform, parentId: group-1 }]
+        paging: { pageSize: 10, totalPages: 1, totalItems: "1" }

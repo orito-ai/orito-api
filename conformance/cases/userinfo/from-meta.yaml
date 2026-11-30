@@ -1,0 +1,14 @@
+id: userinfo/from-meta
+description: verifyUserInfo reads the token from the MCP request _meta key.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfo
+    args:
+      meta:
+        ai.orito/userinfo:
+          sign:
+            claims: { sub: u-user-1@tenant-1, iat: -1m, exp: +5m, name: Alice Example }
+    expect:
+      result: { id: u-user-1@tenant-1, displayName: Alice Example }
+exchanges:
+  - jwks: {}

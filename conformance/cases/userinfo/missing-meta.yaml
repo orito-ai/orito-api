@@ -1,0 +1,9 @@
+id: userinfo/missing-meta
+description: A _meta without the userinfo key is UserInfoMissing, naming the key, without fetching keys.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfo
+    args: { meta: { other: value } }
+    expect:
+      error: { class: UserInfoMissing, key: ai.orito/userinfo }
+exchanges: []

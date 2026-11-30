@@ -1,0 +1,20 @@
+id: compat/null-list-element-skipped
+description: A null element in a list of objects is skipped, not turned into an empty entry.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      result:
+        emails: [{ address: alice@example.test }]
+        groups: [{ id: group-1 }]
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      json:
+        identity:
+          id: u-user-1@tenant-1
+          kind: KIND_USER
+          user:
+            emails: [null, { address: alice@example.test }]
+            groups: [{ groupId: group-1 }, null]

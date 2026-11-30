@@ -1,0 +1,16 @@
+id: token/unauthenticated-twice-surfaces
+description: If the call is still unauthenticated after one re-mint, the error surfaces.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: Unauthenticated, code: unauthenticated, httpStatus: 401, retryable: false }
+exchanges:
+  - token: {}
+    respond: { json: { access_token: tok-1, token_type: Bearer, expires_in: 3600 } }
+  - token: {}
+    respond: { json: { access_token: tok-2, token_type: Bearer, expires_in: 3600 } }
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond: { status: 401, json: { code: unauthenticated, message: token rejected } }
+    times: 2

@@ -1,0 +1,11 @@
+id: identities/by-unique-attribute
+description: A unique attribute value is looked up with LookupIdentity.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { attribute: attr-1, value: E-100 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/LookupIdentity
+    request: { json: { uniqueAttribute: { attributeId: attr-1, value: E-100 } } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }

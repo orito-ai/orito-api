@@ -1,0 +1,22 @@
+id: errors/not-found-carries-error-id
+description: A not_found response becomes NotFound, carrying the server's message, error ID and reasons.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-404@tenant-1 }
+    expect:
+      error:
+        class: NotFound
+        code: not_found
+        message: user not found
+        errorId: err-1
+        serverReasons: [RESOURCE_NOT_FOUND]
+        httpStatus: 404
+        retryable: false
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { json: { id: u-user-404@tenant-1 } }
+    respond:
+      status: 404
+      headers: { X-Error-Id: err-1, X-Error-Reason: RESOURCE_NOT_FOUND }
+      json: { code: not_found, message: user not found }

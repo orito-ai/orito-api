@@ -1,0 +1,27 @@
+id: token/renewed-after-80-percent
+description: A token is reused until 80% of its lifetime has passed, then re-minted once.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+  - advanceClock: 47m
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+  - advanceClock: 2m
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+exchanges:
+  - token: { form: { grant_type: client_credentials } }
+    respond: { json: { access_token: tok-1, token_type: Bearer, expires_in: 3600 } }
+  - token: {}
+    respond: { json: { access_token: tok-2, token_type: Bearer, expires_in: 3600 } }
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-1 } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }
+    times: 2
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-2 } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }

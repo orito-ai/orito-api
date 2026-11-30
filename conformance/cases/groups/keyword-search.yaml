@@ -1,0 +1,17 @@
+id: groups/keyword-search
+description: A group keyword searches display names, one page at a time.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getGroups
+    args: { keyword: eng, pageSize: 2 }
+    expect:
+      result:
+        groups: [{ id: group-1 }, { id: group-2 }]
+        page: { page: 0, pageSize: 2, totalItems: 3, hasMore: true }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/ListGroups
+    request: { json: { keyword: eng, paging: { pageSize: 2 } } }
+    respond:
+      json:
+        groups: [{ id: group-1, displayName: Engineering }, { id: group-2, displayName: Engagement }]
+        paging: { pageSize: 2, nextPage: 1, totalPages: 2, totalItems: "3" }

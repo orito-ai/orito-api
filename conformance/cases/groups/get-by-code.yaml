@@ -1,0 +1,14 @@
+id: groups/get-by-code
+description: A group code is looked up with LookupGroup.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getGroup
+    args: { code: eng }
+    expect:
+      result: { id: group-1, code: eng, displayName: Engineering, parentId: group-0 }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/LookupGroup
+    request: { json: { code: eng } }
+    respond:
+      json:
+        group: { id: group-1, code: eng, displayName: Engineering, parentId: group-0 }

@@ -1,0 +1,11 @@
+id: identities/by-username
+description: A username is looked up with LookupIdentity.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { username: alice }
+    expect: { result: { id: u-user-1@tenant-1, username: alice } }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/LookupIdentity
+    request: { json: { username: alice } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, username: alice, user: {} } } }

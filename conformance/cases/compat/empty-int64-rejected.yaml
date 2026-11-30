@@ -1,0 +1,14 @@
+id: compat/empty-int64-rejected
+description: An empty string is not an int64, so a response carrying one is malformed.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentities
+    args: { keyword: a }
+    expect:
+      error: { class: Internal, code: internal }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
+    respond:
+      json:
+        identities: [{ id: u-user-1@tenant-1, kind: KIND_USER, user: {} }]
+        paging: { pageSize: 50, totalItems: "" }

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/orito-ai/orito-api/conformance/case.schema.json",
+  "title": "Orito SDK conformance case",
+  "description": "One scenario: client setup, calls with expected outcomes, and the exchanges the mock server plays. See conformance/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "description", "clock", "steps"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
+    "description": { "type": "string", "minLength": 1 },
+    "clock": { "type": "string", "format": "date-time" },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxAttempts": { "type": "integer", "minimum": 1 },
+        "scopes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+    "exchanges": { "type": "array", "items": { "$ref": "#/$defs/exchange" } }
+  },
+  "$defs": {
+    "duration": { "type": "string", "pattern": "^[0-9]+(ms|s|m|h)$" },
+    "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["call", "expect"],
+          "properties": {
+            "call": {
+              "enum": [
+                "getIdentity", "getIdentities", "listAllIdentities",
+                "getGroup", "getGroups", "listAllGroups",
+                "verifyUserInfo", "verifyUserInfoToken"
+              ]
+            },
+            "args": { "type": "object" },
+            "expect": { "$ref": "#/$defs/expect" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["advanceClock"],
+          "properties": { "advanceClock": { "$ref": "#/$defs/duration" } }
+        }
+      ]
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["result"] }, { "required": ["error"] }],
+      "properties": {
+        "result": {},
+        "error": { "type": "object", "required": ["class"], "properties": { "class": { "type": "string" } } },
+        "sleeps": { "type": "array", "items": { "$ref": "#/$defs/duration" } },
+        "exact": { "type": "boolean" }
+      }
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "headers": { "$ref": "#/$defs/headers" },
+        "form": { "type": "object", "additionalProperties": { "type": "string" } },
+        "json": {}
+      }
+    },
+    "exchange": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [
+        { "required": ["token"], "not": { "anyOf": [{ "required": ["jwks"] }, { "required": ["procedure"] }, { "required": ["request"] }] } },
+        { "required": ["jwks"], "not": { "anyOf": [{ "required": ["token"] }, { "required": ["procedure"] }, { "required": ["request"] }] } },
+        { "required": ["procedure"], "not": { "anyOf": [{ "required": ["token"] }, { "required": ["jwks"] }] } }
+      ],
+      "properties": {
+        "token": { "$ref": "#/$defs/match" },
+        "jwks": { "$ref": "#/$defs/match" },
+        "procedure": { "type": "string", "pattern": "^[a-z0-9.]+\\.[A-Z][A-Za-z]+/[A-Z][A-Za-z]+$" },
+        "request": { "$ref": "#/$defs/match" },
+        "respond": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+            "headers": { "$ref": "#/$defs/headers" },
+            "json": {},
+            "body": { "type": "string" },
+            "keys": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "times": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

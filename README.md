@@ -1,0 +1,61 @@
+# orito-api
+
+The shared schema for the Orito SDKs ([Go](https://github.com/orito-ai/orito-sdk-go),
+[TypeScript](https://github.com/orito-ai/orito-sdk-typescript),
+[Python](https://github.com/orito-ai/orito-sdk-python),
+[Java](https://github.com/orito-ai/orito-sdk-java)).
+
+It defines, once, everything the four SDKs must agree on: the RPCs they call, the shape of those
+messages on the wire, and the constants around them (headers, error codes, retry and token
+settings). A generator turns it into the internal layer of each SDK. The SDKs' public APIs stay
+hand-written.
+
+**Status:** pre-release. `orito-sdkgen -lang go|typescript|python|java` generates, for each SDK,
+the procedure paths and limits, the contract constants, and the wire messages with their decoders
+(and, where the language needs them, encoders). Each SDK's hand-written JSON getters stay in the
+SDK; the generated code calls them. `cmd/orito-mock` and `conformance/cases` are the conformance
+suite all four SDKs run. Design documents live in `design/`.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `proto/orito/api/directory/v1/` | The public API: `DirectoryService` for identities of every kind, groups and attribute definitions |
+| `proto/orito/api/type/v1/` | The public API: types every `orito.api` domain shares, such as paging |
+| `proto/orito/sdk/v1/options.proto` | Custom options for SDK-only facts: each RPC's scope and batch limit |
+| `contract/contract.yaml` | Constants that aren't tied to one RPC, validated by `contract/contract.schema.json` |
+
+The `orito.api.*` packages are the public API the SDKs call (`design/public-api.md`). This
+repository is their source of truth, and the prefix is reserved for them: no other package,
+public or internal, may use it. `orito-sdkgen` generates only their services.
+
+## Development
+
+You need [`buf`](https://buf.build/docs/installation) and either `uv` or `pipx`.
+
+```sh
+make check      # build, lint, format check, contract validation, generator tests
+make breaking   # compare the schema with main (WIRE_JSON rules)
+make format     # rewrite the protos in buf's format
+```
+
+CI runs the same targets, and also checks every pull request for breaking changes against its
+base branch. A release is a pushed `vX.Y.Z` tag; `release.yml` compares it with the previous tag
+(`scripts/check-release.sh`) and fails a breaking change that isn't a breaking version bump.
+
+The language checks need `tsc`, `python3` and `ruff`, and `javac`, `java` and a google-java-format
+jar. Each comes from `PATH` or an `ORITO_*` variable, and its check is skipped locally without it.
+Set `ORITO_REQUIRE_TOOLS=1` to make a missing tool fail, as CI does.
+
+### Changing the schema
+
+- The public API is designed here: its names, numbers and comments are ours, not copied from
+  anywhere. Comments become the API's reference docs, so write them for the people calling it.
+- Every RPC needs `(orito.sdk.v1.method).scope`, and an RPC that takes a list of IDs needs
+  `max_batch`.
+- Types more than one `orito.api` domain uses go in `orito.api.type.v1`.
+- Removing or renaming anything on the wire is a breaking change; `make breaking` reports it.
+
+## License
+
+[Apache License 2.0](LICENSE)

@@ -1,0 +1,156 @@
+syntax = "proto3";
+
+// Package orito.api.directory.v1 is the public directory API: the users,
+// bots, AI coworkers and groups of a tenant.
+package orito.api.directory.v1;
+
+import "orito/api/directory/v1/attribute.proto";
+import "orito/api/directory/v1/group.proto";
+import "orito/api/directory/v1/identity.proto";
+import "orito/api/type/v1/paging.proto";
+import "orito/sdk/v1/options.proto";
+
+// DirectoryService reads a tenant's identities, groups and attribute
+// definitions.
+service DirectoryService {
+  // GetIdentity returns one identity by ID.
+  rpc GetIdentity(GetIdentityRequest) returns (GetIdentityResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+
+  // BatchGetIdentities returns several identities by ID, of any mix of
+  // kinds. An ID that isn't found doesn't fail the call.
+  rpc BatchGetIdentities(BatchGetIdentitiesRequest) returns (BatchGetIdentitiesResponse) {
+    option (orito.sdk.v1.method) = {
+      scope: "directory.read"
+      max_batch: 100
+    };
+  }
+
+  // ListIdentities lists identities, filtered and paged.
+  rpc ListIdentities(ListIdentitiesRequest) returns (ListIdentitiesResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+
+  // LookupIdentity returns one identity by username or by the value of a
+  // unique attribute.
+  rpc LookupIdentity(LookupIdentityRequest) returns (LookupIdentityResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+
+  // GetGroup returns one group by ID.
+  rpc GetGroup(GetGroupRequest) returns (GetGroupResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+
+  // LookupGroup returns one group by code.
+  rpc LookupGroup(LookupGroupRequest) returns (LookupGroupResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+
+  // ListGroups lists groups, filtered and paged.
+  rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+
+  // ListAttributeDefinitions returns every custom user attribute the tenant
+  // defines.
+  rpc ListAttributeDefinitions(ListAttributeDefinitionsRequest) returns (ListAttributeDefinitionsResponse) {
+    option (orito.sdk.v1.method).scope = "directory.read";
+  }
+}
+
+message GetIdentityRequest {
+  string id = 1;
+}
+
+message GetIdentityResponse {
+  Identity identity = 1;
+}
+
+// BatchGetIdentitiesRequest names 1 to max_batch identities.
+message BatchGetIdentitiesRequest {
+  repeated string ids = 1;
+}
+
+// BatchGetIdentitiesResponse returns the identities found, in the order
+// first asked for, and the IDs that weren't found.
+message BatchGetIdentitiesResponse {
+  repeated Identity identities = 1;
+  repeated string missing_ids = 2;
+}
+
+// ListIdentitiesRequest filters and pages the identity list. Every filter
+// that is set must match.
+message ListIdentitiesRequest {
+  // Only these kinds. Empty means every kind.
+  repeated Identity.Kind kinds = 1;
+  // Matches display names and usernames. Empty matches everything.
+  string keyword = 2;
+  // Group IDs. A user who belongs directly to any of them matches; bots and
+  // AI coworkers belong to no groups. Empty means every group.
+  repeated string group_ids = 3;
+  orito.api.type.v1.PagingRequest paging = 4;
+}
+
+message ListIdentitiesResponse {
+  repeated Identity identities = 1;
+  orito.api.type.v1.PagingResponse paging = 2;
+}
+
+// LookupIdentityRequest names exactly one identity.
+message LookupIdentityRequest {
+  // UniqueAttribute is a value of an attribute whose definition is unique.
+  message UniqueAttribute {
+    string attribute_id = 1;
+    // The value as text: an integer in decimal, a timestamp in RFC 3339.
+    string value = 2;
+  }
+
+  oneof key {
+    string username = 1;
+    UniqueAttribute unique_attribute = 2;
+  }
+}
+
+message LookupIdentityResponse {
+  Identity identity = 1;
+}
+
+message GetGroupRequest {
+  string id = 1;
+}
+
+message GetGroupResponse {
+  Group group = 1;
+}
+
+message LookupGroupRequest {
+  string code = 1;
+}
+
+message LookupGroupResponse {
+  Group group = 1;
+}
+
+// ListGroupsRequest filters and pages the group list. Every filter that is
+// set must match.
+message ListGroupsRequest {
+  // Matches display names. Empty matches everything.
+  string keyword = 1;
+  // Only the direct sub-groups of this group. Absent means groups at every
+  // level.
+  optional string parent_id = 2;
+  orito.api.type.v1.PagingRequest paging = 3;
+}
+
+message ListGroupsResponse {
+  repeated Group groups = 1;
+  orito.api.type.v1.PagingResponse paging = 2;
+}
+
+message ListAttributeDefinitionsRequest {}
+
+message ListAttributeDefinitionsResponse {
+  repeated AttributeDefinition definitions = 1;
+}

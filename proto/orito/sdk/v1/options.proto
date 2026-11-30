@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+// Package orito.sdk.v1 holds the custom options this schema uses to record
+// facts the SDKs need about an RPC, beyond its shape. The server never sees
+// these options; only orito-sdkgen reads them.
+package orito.sdk.v1;
+
+import "google/protobuf/descriptor.proto";
+
+// MethodOptions describes how an SDK calls one RPC.
+message MethodOptions {
+  // The OAuth scope a bot token needs for this RPC. Required on every RPC.
+  string scope = 1;
+  // The largest number of IDs one request may carry, or 0 for no limit. An
+  // SDK splits a larger lookup into requests of at most this many IDs.
+  int32 max_batch = 2;
+}
+
+extend google.protobuf.MethodOptions {
+  // A placeholder in the range protobuf sets aside for in-house options.
+  MethodOptions method = 50001;
+}

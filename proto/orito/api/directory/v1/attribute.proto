@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package orito.api.directory.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// AttributeDefinition defines one of the tenant's custom user attributes.
+message AttributeDefinition {
+  // DataType is the type of an attribute's values.
+  enum DataType {
+    DATA_TYPE_UNSPECIFIED = 0;
+    DATA_TYPE_STRING = 1;
+    DATA_TYPE_INTEGER = 2;
+    DATA_TYPE_BOOLEAN = 3;
+    DATA_TYPE_TIMESTAMP = 4;
+  }
+
+  // The ID that AttributeValue.attribute_id refers to.
+  string id = 1;
+  // A stable name for use in code.
+  string name = 2;
+  // The name shown to people.
+  string display_name = 3;
+  DataType data_type = 4;
+  // Whether a user may have more than one value.
+  bool multi_valued = 5;
+  // Whether no two users may share a value. A unique attribute can be used
+  // with DirectoryService.LookupIdentity.
+  bool unique = 6;
+}
+
+// AttributeValue is a user's values for one attribute. The value member that
+// is set matches the definition's data type. Values are always a list; a
+// single-valued attribute has at most one.
+message AttributeValue {
+  string attribute_id = 1;
+
+  oneof value {
+    StringValues strings = 2;
+    IntegerValues integers = 3;
+    BooleanValues booleans = 4;
+    TimestampValues timestamps = 5;
+  }
+}
+
+message StringValues {
+  repeated string values = 1;
+}
+
+message IntegerValues {
+  repeated int64 values = 1;
+}
+
+message BooleanValues {
+  repeated bool values = 1;
+}
+
+message TimestampValues {
+  repeated google.protobuf.Timestamp values = 1;
+}

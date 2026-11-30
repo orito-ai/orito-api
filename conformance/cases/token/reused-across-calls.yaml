@@ -1,0 +1,16 @@
+id: token/reused-across-calls
+description: One token serves every call until it nears expiry.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+exchanges:
+  - token: {}
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-1 } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }
+    times: 2

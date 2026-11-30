@@ -1,0 +1,13 @@
+id: userinfo/bot-subject
+description: A bot's token maps to kind BOT; its ID is the whole subject, the same form Identity IDs take.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: bot-bot-1@tenant-1, iat: -1m, exp: +5m }
+    expect:
+      result: { kind: BOT, id: bot-bot-1@tenant-1, subject: bot-bot-1@tenant-1 }
+exchanges:
+  - jwks: {}

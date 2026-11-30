@@ -1,0 +1,11 @@
+id: token/server-error-is-unavailable
+description: A token endpoint 5xx with no OAuth error body is Unavailable.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: Unavailable, code: unavailable, retryable: true }
+exchanges:
+  - token: {}
+    respond: { status: 503, body: service unavailable }

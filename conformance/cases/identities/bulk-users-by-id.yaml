@@ -1,0 +1,17 @@
+id: identities/bulk-users-by-id
+description: Several IDs are looked up with one BatchGetIdentities call, in the order asked for.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentities
+    args: { ids: [u-user-1@tenant-1, u-user-2@tenant-1] }
+    expect:
+      result:
+        identities: [{ id: u-user-1@tenant-1 }, { id: u-user-2@tenant-1 }]
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/BatchGetIdentities
+    request: { json: { ids: [u-user-1@tenant-1, u-user-2@tenant-1] } }
+    respond:
+      json:
+        identities:
+          - { id: u-user-1@tenant-1, kind: KIND_USER, user: {} }
+          - { id: u-user-2@tenant-1, kind: KIND_USER, user: {} }

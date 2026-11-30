@@ -1,0 +1,15 @@
+id: errors/permission-denied-not-retried
+description: permission_denied is not retryable, so it fails at once even with retries allowed.
+clock: 2026-10-06T12:00:00Z
+client: { maxAttempts: 3 }
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: PermissionDenied, code: permission_denied, httpStatus: 403, retryable: false }
+      sleeps: []
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      status: 403
+      json: { code: permission_denied, message: missing scope }

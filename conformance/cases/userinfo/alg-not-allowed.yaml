@@ -1,0 +1,13 @@
+id: userinfo/alg-not-allowed
+description: A token claiming an algorithm outside the allowlist is UserInfoInvalid, before any key is fetched.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: u-user-1@tenant-1, iat: -1m, exp: +5m }
+          header: { alg: HS256 }
+    expect:
+      error: { class: UserInfoInvalid }
+exchanges: []

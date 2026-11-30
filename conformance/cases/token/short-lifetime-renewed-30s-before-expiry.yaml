@@ -1,0 +1,27 @@
+id: token/short-lifetime-renewed-30s-before-expiry
+description: With a 60-second token, 80% would leave too little margin, so it is re-minted 30 seconds before expiry.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+  - advanceClock: 29s
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+  - advanceClock: 2s
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 } }
+exchanges:
+  - token: {}
+    respond: { json: { access_token: tok-1, token_type: Bearer, expires_in: 60 } }
+  - token: {}
+    respond: { json: { access_token: tok-2, token_type: Bearer, expires_in: 60 } }
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-1 } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }
+    times: 2
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-2 } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }

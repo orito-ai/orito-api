@@ -1,0 +1,37 @@
+id: identities/get-user-by-id
+description: An identity ID is looked up with GetIdentity and passed as is; a user's profile is flattened into the identity.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      result:
+        id: u-user-1@tenant-1
+        kind: USER
+        username: alice
+        displayName: Alice Example
+        status: STATUS_ACTIVE
+        emails: [{ address: alice@example.test, primary: true, type: work }]
+        managerId: u-user-0@tenant-1
+        language: ja-JP
+        region: JP
+        timeZone: Asia/Tokyo
+        created: 2026-01-02T03:04:05Z
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { json: { id: u-user-1@tenant-1 } }
+    respond:
+      json:
+        identity:
+          id: u-user-1@tenant-1
+          kind: KIND_USER
+          username: alice
+          displayName: Alice Example
+          created: 2026-01-02T03:04:05Z
+          user:
+            status: STATUS_ACTIVE
+            emails: [{ address: alice@example.test, primary: true, type: work }]
+            managerId: u-user-0@tenant-1
+            language: ja-JP
+            region: JP
+            timeZone: Asia/Tokyo

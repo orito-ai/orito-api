@@ -1,0 +1,11 @@
+id: errors/invalid-argument-message-passed-through
+description: invalid_argument is InvalidArgument, with the server's message passed through as is.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: InvalidArgument, code: invalid_argument, message: server says no }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond: { status: 400, json: { code: invalid_argument, message: server says no } }

@@ -1,0 +1,20 @@
+id: retry/retry-after-beyond-max-backoff
+description: A Retry-After later than the maximum backoff is not waited for; the call fails at once as RateLimited.
+clock: 2026-10-06T12:00:00Z
+client: { maxAttempts: 3 }
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error:
+        class: RateLimited
+        code: rate_limited
+        retryable: true
+        rateLimit: { retryAfter: 2026-10-06T12:01:00Z }
+      sleeps: []
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      status: 429
+      headers: { Retry-After: "Tue, 06 Oct 2026 12:01:00 GMT" }
+      json: { code: resource_exhausted, message: slow down }

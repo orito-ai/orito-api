@@ -1,0 +1,18 @@
+id: compat/unknown-fields-ignored
+description: Fields the SDK doesn't know are ignored.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1, username: alice } }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      json:
+        futureTopLevel: 1
+        identity:
+          id: u-user-1@tenant-1
+          kind: KIND_USER
+          username: alice
+          futureField: { nested: [1, 2] }
+          user: { costCenter: CC-1 }

@@ -1,0 +1,12 @@
+id: groups/not-found
+description: A missing group is NotFound.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getGroup
+    args: { code: nope }
+    expect:
+      error: { class: NotFound, code: not_found }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/LookupGroup
+    request: { json: { code: nope } }
+    respond: { status: 404, json: { code: not_found, message: no such group } }

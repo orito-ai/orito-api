@@ -1,0 +1,6 @@
+.DS_Store
+# Built schema images and generator binaries.
+/bin/
+*.binpb
+# Local dependency vendoring.
+/vendor/

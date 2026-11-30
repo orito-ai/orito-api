@@ -1,0 +1,13 @@
+id: userinfo/unknown-subject-prefix
+description: An unknown subject prefix is kept as an unknown kind, not rejected.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: x-thing-1@tenant-1, iat: -1m, exp: +5m }
+    expect:
+      result: { id: x-thing-1@tenant-1, subject: x-thing-1@tenant-1, tenantId: tenant-1 }
+exchanges:
+  - jwks: {}

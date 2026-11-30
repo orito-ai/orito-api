@@ -1,0 +1,13 @@
+id: userinfo/wrong-audience
+description: A token for another client is UserInfoAudience, naming both.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: u-user-1@tenant-1, iat: -1m, exp: +5m, aud: other-client }
+    expect:
+      error: { class: UserInfoAudience, expected: client-1, got: [other-client] }
+exchanges:
+  - jwks: {}

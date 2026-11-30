@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package orito.api.directory.v1;
+
+import "google/protobuf/timestamp.proto";
+import "orito/api/directory/v1/attribute.proto";
+
+// Identity is anything that can act in a tenant: a user, a bot or an AI
+// coworker. The details member that is set matches kind; a client that
+// doesn't know a kind sees no details member set.
+message Identity {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_USER = 1;
+    KIND_BOT = 2;
+    KIND_AI_COWORKER = 3;
+  }
+
+  // Opaque and unique within the tenant. Don't parse it.
+  string id = 1;
+  Kind kind = 2;
+  string display_name = 3;
+  // Unique within the tenant across users and AI coworkers. Empty for a bot.
+  string username = 4;
+  // Absent when the server doesn't record it for this kind.
+  google.protobuf.Timestamp created = 5;
+  // Absent when the server doesn't record it for this kind.
+  google.protobuf.Timestamp last_modified = 6;
+
+  oneof details {
+    UserDetails user = 10;
+    BotDetails bot = 11;
+    AICoworkerDetails ai_coworker = 12;
+  }
+}
+
+// UserDetails is a user's profile.
+message UserDetails {
+  // Status is a user's account state.
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    // Set up and able to sign in.
+    STATUS_ACTIVE = 1;
+    // Temporarily blocked from signing in; can be made active again.
+    STATUS_FROZEN = 2;
+    // Invited but not yet set up.
+    STATUS_PENDING_ACTIVATION = 3;
+    // Set aside and blocked from signing in; can be restored.
+    STATUS_ARCHIVED = 4;
+    STATUS_DELETED = 5;
+  }
+
+  string family_name = 1;
+  string given_name = 2;
+  // At most one address is primary.
+  repeated Email emails = 3;
+  // The groups the user belongs to directly.
+  repeated GroupMembership groups = 4;
+  // Empty if the user has no photo.
+  string photo_url = 5;
+  // The preferred language, as a BCP 47 tag such as "ja-JP".
+  string language = 6;
+  // The home region, as an ISO 3166-1 alpha-2 code such as "JP".
+  string region = 7;
+  // An IANA time zone name such as "Asia/Tokyo".
+  string time_zone = 8;
+  string title = 9;
+  string department = 10;
+  string division = 11;
+  string employee_number = 12;
+  string organization = 13;
+  // Absent if the user has no manager.
+  optional string manager_id = 14;
+  string manager_display_name = 15;
+  // Absent if the user has never signed in.
+  optional google.protobuf.Timestamp last_login = 16;
+  // The user's attribute values. Their definitions come from
+  // DirectoryService.ListAttributeDefinitions.
+  repeated AttributeValue attributes = 17;
+  Status status = 18;
+}
+
+// Email is one of a user's addresses.
+message Email {
+  string address = 1;
+  // A label for the address, such as "work".
+  string type = 2;
+  bool primary = 3;
+}
+
+// GroupMembership is a group a user belongs to.
+message GroupMembership {
+  string group_id = 1;
+  string display_name = 2;
+}
+
+// BotDetails is empty: a bot has nothing beyond Identity's fields. A bot
+// that can no longer act is not returned.
+message BotDetails {}
+
+// AICoworkerDetails holds what only an AI coworker has.
+message AICoworkerDetails {
+  string description = 1;
+}

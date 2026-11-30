@@ -1,0 +1,12 @@
+id: compat/unknown-identity-kind
+description: An identity kind the SDK doesn't know is preserved, not rejected, and its unknown details are ignored.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: sa-1@tenant-1 }
+    expect: { result: { id: sa-1@tenant-1, kind: SERVICE_ACCOUNT, displayName: Svc } }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      json:
+        identity: { id: sa-1@tenant-1, kind: KIND_SERVICE_ACCOUNT, displayName: Svc, serviceAccount: { owner: x } }

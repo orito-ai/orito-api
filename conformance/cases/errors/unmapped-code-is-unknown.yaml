@@ -1,0 +1,11 @@
+id: errors/unmapped-code-is-unknown
+description: A code without a public mapping (aborted) is Unknown, never an untyped failure.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: Unknown, code: unknown }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond: { status: 409, json: { code: aborted, message: server says no } }

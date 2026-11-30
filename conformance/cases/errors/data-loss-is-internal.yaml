@@ -1,0 +1,11 @@
+id: errors/data-loss-is-internal
+description: data_loss is reported as Internal.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: Internal, code: internal }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond: { status: 500, json: { code: data_loss, message: server says no } }

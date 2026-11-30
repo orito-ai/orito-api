@@ -1,0 +1,23 @@
+id: userinfo/jwks-outage-keeps-cached-keys
+description: Once the cached key set is past its lifetime it is refetched; if that fails, the cached keys still verify tokens they signed.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: u-user-1@tenant-1, iat: -1m, exp: +1h }
+    expect:
+      result: { kind: USER, id: u-user-1@tenant-1 }
+  - advanceClock: 901s
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: u-user-2@tenant-1, iat: -1m, exp: +1h }
+    expect:
+      result: { kind: USER, id: u-user-2@tenant-1 }
+exchanges:
+  - jwks: {}
+  - jwks: {}
+    respond: { status: 503, body: service unavailable }

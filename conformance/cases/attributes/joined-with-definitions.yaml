@@ -1,0 +1,40 @@
+id: attributes/joined-with-definitions
+description: A user's typed attribute values are joined with their definitions into one map keyed by name; each value is reported as text.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      result:
+        customAttributes:
+          office: { displayName: Office, type: STRING, multiValued: false, unique: false, values: [Tokyo] }
+          skills: { displayName: Skills, type: STRING, multiValued: true, values: [go, java] }
+          level: { type: INTEGER, values: ["3"] }
+          remote: { type: BOOLEAN, values: ["true"] }
+          joined: { type: TIMESTAMP, values: [2024-04-01T00:00:00Z] }
+          badge: { type: STRING, unique: true, values: [B-7] }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      json:
+        identity:
+          id: u-user-1@tenant-1
+          kind: KIND_USER
+          user:
+            attributes:
+              - { attributeId: attr-1, strings: { values: [Tokyo] } }
+              - { attributeId: attr-2, strings: { values: [go, java] } }
+              - { attributeId: attr-3, integers: { values: ["3"] } }
+              - { attributeId: attr-4, strings: { values: [B-7] } }
+              - { attributeId: attr-5, booleans: { values: [true] } }
+              - { attributeId: attr-6, timestamps: { values: [2024-04-01T00:00:00Z] } }
+  - procedure: orito.api.directory.v1.DirectoryService/ListAttributeDefinitions
+    respond:
+      json:
+        definitions:
+          - { id: attr-1, name: office, displayName: Office, dataType: DATA_TYPE_STRING }
+          - { id: attr-2, name: skills, displayName: Skills, dataType: DATA_TYPE_STRING, multiValued: true }
+          - { id: attr-3, name: level, displayName: Level, dataType: DATA_TYPE_INTEGER }
+          - { id: attr-4, name: badge, displayName: Badge, dataType: DATA_TYPE_STRING, unique: true }
+          - { id: attr-5, name: remote, displayName: Remote, dataType: DATA_TYPE_BOOLEAN }
+          - { id: attr-6, name: joined, displayName: Joined, dataType: DATA_TYPE_TIMESTAMP }

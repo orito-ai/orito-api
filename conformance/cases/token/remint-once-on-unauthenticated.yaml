@@ -1,0 +1,18 @@
+id: token/remint-once-on-unauthenticated
+description: An unauthenticated response re-mints the token once and repeats the call.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1 }, sleeps: [] }
+exchanges:
+  - token: {}
+    respond: { json: { access_token: tok-1, token_type: Bearer, expires_in: 3600 } }
+  - token: {}
+    respond: { json: { access_token: tok-2, token_type: Bearer, expires_in: 3600 } }
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-1 } }
+    respond: { status: 401, json: { code: unauthenticated, message: token expired } }
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    request: { headers: { Authorization: Bearer tok-2 } }
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: {} } } }

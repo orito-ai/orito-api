@@ -1,0 +1,245 @@
+# yaml-language-server: $schema=./contract.schema.json
+#
+# Values every Orito SDK must use and that aren't tied to one RPC. RPC-level
+# facts (procedure, scope, batch limit) live in the protos. orito-sdkgen turns
+# this file into constants in each SDK; contract.schema.json validates it.
+#
+# Durations are integers in milliseconds, sizes in bytes.
+
+version: 1
+
+endpoints:
+  # The production defaults. Each one is a client option in every SDK.
+  production:
+    base_url: https://api.orito.ai
+    # The tenant is appended as a path segment: <token_url>/<tenant>.
+    token_url: https://auth.orito.ai/api/oauth2/token
+    userinfo_issuer: https://portal.orito.ai/agent/userinfo
+  # Appended to the issuer's origin to fetch the requesting-user signing keys.
+  userinfo_jwks_path: /.well-known/agent/userinfo/jwks.json
+
+transport:
+  connect_protocol_version: "1"
+  content_type: application/json
+  # The User-Agent is <prefix><language>/<version>, e.g. orito-sdk-go/1.2.3.
+  user_agent_prefix: orito-sdk-
+  default_timeout_ms: 30000
+  # How much of an error response body is read before giving up on it.
+  max_error_body_bytes: 65536
+
+headers:
+  accept: Accept
+  authorization: Authorization
+  content_type: Content-Type
+  user_agent: User-Agent
+  connect_protocol_version: Connect-Protocol-Version
+  connect_timeout_ms: Connect-Timeout-Ms
+  error_id: X-Error-Id
+  error_reason: X-Error-Reason
+  rate_limit_limit: X-Ratelimit-Limit
+  rate_limit_remaining: X-Ratelimit-Remaining
+  # Unix seconds, or an HTTP-date.
+  rate_limit_reset: X-Ratelimit-Reset
+  # An HTTP-date, or delta-seconds. Try the date form first.
+  retry_after: Retry-After
+  # The shared secret orito-mcp-tunnel-client adds to every request it
+  # forwards to the MCP server. An MCP server accepts it in either header.
+  mcp_tunnel_secret: X-Orito-MCP-Tunnel-Secret
+  # The deprecated name of mcp_tunnel_secret, which the client still sends.
+  mcp_tunnel_secret_legacy: X-Cybozu-MCP-Tunnel-Secret
+
+retry:
+  retryable_codes: [unavailable, deadline_exceeded, resource_exhausted]
+  max_attempts: 3
+  initial_backoff_ms: 200
+  max_backoff_ms: 5000
+  multiplier: 2
+  # A uniform draw from [0, capped backoff].
+  jitter: full
+
+token:
+  grant_type: client_credentials
+  client_auth: client_secret_basic
+  # Re-mint once this fraction of expires_in has passed, and at least
+  # min_renew_lead_ms before expiry, whichever comes first.
+  renew_fraction: 0.8
+  min_renew_lead_ms: 30000
+  mint_timeout_ms: 30000
+  # How much of a token response is read.
+  max_body_bytes: 1048576
+  # Used when the token response has no expires_in.
+  default_lifetime_ms: 3600000
+  # The request is an application/x-www-form-urlencoded POST with the client
+  # ID and secret in HTTP Basic auth.
+  request:
+    content_type: application/x-www-form-urlencoded
+    grant_type_param: grant_type
+    # Scopes are joined with this separator. The parameter is left out when
+    # no scopes are configured.
+    scope_param: scope
+    scope_separator: " "
+  response:
+    access_token: access_token
+    expires_in: expires_in
+    error: error
+    error_description: error_description
+  # The Authorization scheme the token is sent with on API calls.
+  auth_scheme: Bearer
+  # How an OAuth error response becomes a wire code. invalid_grant also means
+  # the client isn't installed in the tenant, or its installation lacks the
+  # scope: the caller fixes both in the admin console, so they are
+  # permission_denied.
+  oauth_errors:
+    invalid_client: unauthenticated
+    invalid_grant: permission_denied
+    unauthorized_client: permission_denied
+    invalid_scope: permission_denied
+    invalid_request: invalid_argument
+  # For an error not listed above, or no parseable error: by HTTP status.
+  oauth_error_by_status:
+    "401": unauthenticated
+  oauth_error_other_5xx: unavailable
+  oauth_error_other: unknown
+
+jwks:
+  ttl_ms: 900000
+  fetch_timeout_ms: 30000
+  # A key ID not in the cached set triggers a refetch at most this often.
+  min_refetch_ms: 60000
+  max_body_bytes: 1048576
+  # Member names in the key set (RFC 7517).
+  fields:
+    keys: keys
+    key_type: kty
+    key_id: kid
+    use: use
+    algorithm: alg
+    rsa_modulus: n
+    rsa_exponent: e
+  # Keys of any other type are skipped.
+  key_type: RSA
+  # Keys with another use are skipped; a key with no use is accepted.
+  use: sig
+
+userinfo:
+  # The MCP request _meta key that carries the requesting-user token.
+  meta_key: ai.orito/userinfo
+  # The JWT header typ, compared case-insensitively; an "application/" prefix
+  # is allowed.
+  typ: orito-userinfo+jwt
+  # The only signing algorithms accepted. The token's own alg header is never
+  # trusted to choose one.
+  allowed_algorithms: [RS256]
+  clock_skew_ms: 60000
+  claims:
+    issuer: iss
+    subject: sub
+    audience: aud
+    expiry: exp
+    issued_at: iat
+    name: name
+    preferred_username: preferred_username
+    email: email
+    custom_attributes: orito_attrs
+
+env:
+  # Environment variables a client can be built from. An unset or empty
+  # variable is left out.
+  client_id: ORITO_CLIENT_ID
+  client_secret: ORITO_CLIENT_SECRET
+  token_url: ORITO_TOKEN_URL
+  base_url: ORITO_BASE_URL
+  tenant_id: ORITO_TENANT_ID
+  # The requesting-user issuer and key set URL, for a deployment other than
+  # production.
+  issuer: ORITO_ISSUER
+  jwks_url: ORITO_JWKS_URL
+  # Whitespace-separated.
+  scopes: ORITO_SCOPES
+  # Read by the MCP helpers, not the client.
+  mcp_shared_secret: ORITO_MCP_SHARED_SECRET
+
+subjects:
+  # A subject is <prefix><id>, optionally followed by @<tenant>. The tenant
+  # starts after the last separator.
+  tenant_separator: "@"
+  prefixes:
+    user: u-
+    bot: bot-
+    ai_coworker: aic-
+    app: app-
+
+directory:
+  default_page_size: 50
+  max_page_size: 200
+  # GetUsers sets no limit on filter.user_ids, so a bulk lookup splits its IDs
+  # into chunks of one full page each.
+  user_ids_per_request: 200
+  # At most this many GetUser / GetGroup calls in flight for one bulk lookup.
+  max_concurrent_lookups: 8
+
+errors:
+  # Connect error codes as they appear on the wire.
+  wire_codes:
+    - canceled
+    - unknown
+    - invalid_argument
+    - deadline_exceeded
+    - not_found
+    - already_exists
+    - permission_denied
+    - resource_exhausted
+    - failed_precondition
+    - aborted
+    - out_of_range
+    - unimplemented
+    - internal
+    - unavailable
+    - data_loss
+    - unauthenticated
+  # The codes on the SDKs' public errors.
+  sdk_codes:
+    - not_found
+    - permission_denied
+    - unauthenticated
+    - rate_limited
+    - unavailable
+    - invalid_argument
+    - internal
+    - unknown
+  # How a wire code becomes an SDK code; an unlisted one becomes
+  # wire_to_sdk_other. canceled maps to unavailable only when the server sent
+  # it; the caller's own cancellation is reported as cancellation.
+  wire_to_sdk:
+    not_found: not_found
+    permission_denied: permission_denied
+    unauthenticated: unauthenticated
+    resource_exhausted: rate_limited
+    unavailable: unavailable
+    deadline_exceeded: unavailable
+    canceled: unavailable
+    invalid_argument: invalid_argument
+    out_of_range: invalid_argument
+    failed_precondition: invalid_argument
+    internal: internal
+    data_loss: internal
+  wire_to_sdk_other: unknown
+  # The wire code for a response with no usable error body (a proxy 502, a
+  # truncated response), by HTTP status.
+  http_status_to_wire:
+    "400": invalid_argument
+    "401": unauthenticated
+    "403": permission_denied
+    "404": not_found
+    "408": deadline_exceeded
+    "409": aborted
+    "429": resource_exhausted
+    "500": internal
+    "501": unimplemented
+    "502": unavailable
+    "503": unavailable
+    "504": unavailable
+  http_status_other_5xx: unavailable
+  http_status_other: unknown
+  # Reasons the SDKs raise themselves.
+  sdk_reasons: {}

@@ -1,0 +1,30 @@
+id: identities/bulk-bots-and-missing
+description: IDs of any mix of kinds go to BatchGetIdentities in one batch; IDs that aren't found come back as missingIds.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentities
+    args: { ids: [bot-1@tenant-1, aic-1@tenant-1, bot-9@tenant-1] }
+    expect:
+      result:
+        identities:
+          - { id: bot-1@tenant-1, kind: BOT, displayName: Build Bot }
+          - id: aic-1@tenant-1
+            kind: AI_COWORKER
+            username: reviewer
+            description: Reviews pull requests
+            created: 2026-01-02T03:04:05Z
+        missingIds: [bot-9@tenant-1]
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/BatchGetIdentities
+    request: { json: { ids: [bot-1@tenant-1, aic-1@tenant-1, bot-9@tenant-1] } }
+    respond:
+      json:
+        identities:
+          - { id: bot-1@tenant-1, kind: KIND_BOT, displayName: Build Bot, bot: {} }
+          - id: aic-1@tenant-1
+            kind: KIND_AI_COWORKER
+            username: reviewer
+            displayName: Reviewer
+            created: 2026-01-02T03:04:05Z
+            aiCoworker: { description: Reviews pull requests }
+        missingIds: [bot-9@tenant-1]

@@ -1,0 +1,11 @@
+id: errors/out-of-range-is-invalid-argument
+description: out_of_range is reported as InvalidArgument.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect:
+      error: { class: InvalidArgument, code: invalid_argument }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond: { status: 400, json: { code: out_of_range, message: server says no } }

@@ -1,0 +1,10 @@
+id: compat/unknown-status-preserved
+description: A user status the SDK doesn't know is preserved as is, not rejected.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { id: u-user-1@tenant-1, status: STATUS_ON_LEAVE } }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond: { json: { identity: { id: u-user-1@tenant-1, kind: KIND_USER, user: { status: STATUS_ON_LEAVE } } } }

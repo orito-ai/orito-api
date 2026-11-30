@@ -1,0 +1,25 @@
+id: attributes/definitions-cached
+description: Attribute definitions are fetched once and reused for later lookups.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { customAttributes: { office: { values: [Tokyo] } } } }
+  - call: getIdentity
+    args: { id: u-user-1@tenant-1 }
+    expect: { result: { customAttributes: { office: { values: [Tokyo] } } } }
+exchanges:
+  - procedure: orito.api.directory.v1.DirectoryService/GetIdentity
+    respond:
+      json:
+        identity:
+          id: u-user-1@tenant-1
+          kind: KIND_USER
+          user: { attributes: [{ attributeId: attr-1, strings: { values: [Tokyo] } }] }
+    times: 2
+  - procedure: orito.api.directory.v1.DirectoryService/ListAttributeDefinitions
+    respond:
+      json:
+        definitions:
+          - { id: attr-1, name: office, displayName: Office, dataType: DATA_TYPE_STRING }
+          - { id: attr-2, name: skills, displayName: Skills, dataType: DATA_TYPE_STRING, multiValued: true }
