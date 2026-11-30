@@ -1,0 +1,7 @@
+id: groups/get-by-code
+description: A group is found by its code.
+client: { scopes: [directory.read] }
+steps:
+  - call: getGroup
+    args: { code: conformance-eng }
+    expect: { result: { id: "{{ .groups.parent.id }}", code: conformance-eng } }

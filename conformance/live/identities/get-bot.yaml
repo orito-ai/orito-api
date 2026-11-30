@@ -1,0 +1,8 @@
+id: identities/get-bot
+description: A bot is returned by ID, with no username.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .bot.id }}" }
+    expect:
+      result: { id: "{{ .bot.id }}", kind: BOT, displayName: Conformance Bot, username: null }

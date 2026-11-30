@@ -1,0 +1,25 @@
+{
+  "tenant": "abc123",
+  "users": {
+    "alice": { "id": "u-01JALICE00000000000000000@abc123", "localId": "u-01JALICE00000000000000000" },
+    "bob": { "id": "u-01JBOB0000000000000000000@abc123" },
+    "carol": { "id": "u-01JCAR0L000000000000000000@abc123" },
+    "deleted": { "id": "u-01JDE1ETED0000000000000000@abc123" }
+  },
+  "bot": { "id": "bot-01JB0T0000000000000000000@abc123" },
+  "aiCoworker": { "id": "aic-01JA1C0000000000000000000@abc123" },
+  "groups": {
+    "parent": { "id": "01JGR0VPENG0000000000000000" },
+    "child": { "id": "01JGR0VPPLAT000000000000000" }
+  },
+  "attributes": {
+    "badge": { "id": "01JATTRBADGE00000000000000" },
+    "office": { "id": "01JATTR0FF1CE0000000000000" },
+    "seat": { "id": "01JATTRSEAT000000000000000" }
+  },
+  "otherTenant": { "userId": "u-01J0THER000000000000000000@xyz789" },
+  "unknown": {
+    "userId": "u-01JN0SVCHVSER00000000000000@abc123",
+    "groupId": "01JN0SVCHGR0VP0000000000000"
+  }
+}

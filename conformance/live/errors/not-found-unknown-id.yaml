@@ -1,0 +1,10 @@
+id: errors/not-found-unknown-id
+description: An ID in a known form that names nothing is not_found, with RESOURCE_NOT_FOUND.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .unknown.userId }}" }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }
+  - call: getGroup
+    args: { id: "{{ .unknown.groupId }}" }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }

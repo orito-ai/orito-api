@@ -1,0 +1,16 @@
+id: identities/user-details
+description: A user's profile carries the names, primary email, direct groups and typed attribute values, joined with their definitions.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .users.alice.id }}" }
+    expect:
+      result:
+        familyName: Conformance
+        givenName: Alice
+        emails: [{ address: conformance.alice@example.com, primary: true }]
+        groups: [{ id: "{{ .groups.parent.id }}", displayName: Conformance Engineering }]
+        customAttributes:
+          badge: { displayName: Badge, type: STRING, multiValued: false, unique: true, values: [B-100] }
+          office: { displayName: Office, type: STRING, multiValued: false, unique: false, values: [Tokyo] }
+          seat: { displayName: Seat, type: INTEGER, multiValued: false, unique: true, values: ["101"] }

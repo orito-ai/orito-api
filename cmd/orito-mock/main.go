@@ -12,7 +12,8 @@
 // outcomes. Live cases have no exchanges; they are templates over the -vars
 // JSON (see conformance/README.md, "Live mode").
 //
-//	orito-mock -live profiles.json -cases <dir of live cases> [-vars fixtures.json]
+//	orito-mock -live profiles.json -vars fixtures.json      the embedded live cases
+//	orito-mock -live profiles.json -cases <dir> [-vars ...]  live cases from a directory
 //
 // -results <file> appends one JSON line per session report to the file (the
 // case and its failures), so a harness can collect outcomes in either mode.
@@ -43,7 +44,7 @@ func main() {
 
 func run() error {
 	addr := flag.String("addr", "127.0.0.1:0", "address to listen on")
-	casesDir := flag.String("cases", "", "repository checkout to read conformance/cases from, instead of the embedded cases; with -live, the directory of live cases")
+	casesDir := flag.String("cases", "", "repository checkout to read conformance/cases from, instead of the embedded cases; with -live, a directory of live cases instead of the embedded conformance/live")
 	live := flag.String("live", "", "profiles JSON: run live cases against the deployment it describes")
 	varsFile := flag.String("vars", "", "with -live, a JSON file the live cases are rendered with")
 	resultsFile := flag.String("results", "", "append one JSON line per session report to this file: the case and its failures")
@@ -89,10 +90,18 @@ func run() error {
 }
 
 // liveServer builds a live server from the profiles file, the live cases in
-// dir, and the variables they are rendered with.
+// dir (the embedded conformance/live when dir is empty), and the variables
+// they are rendered with.
 func liveServer(profilesFile, dir, varsFile string, contract *model.Contract) (*conformance.Server, error) {
-	if dir == "" {
-		return nil, fmt.Errorf("-live needs -cases, the directory of live cases")
+	var live fs.FS
+	if dir != "" {
+		live = os.DirFS(dir)
+	} else {
+		sub, err := fs.Sub(schema.LiveCases(), "conformance/live")
+		if err != nil {
+			return nil, err
+		}
+		live = sub
 	}
 	b, err := os.ReadFile(profilesFile)
 	if err != nil {
@@ -112,7 +121,7 @@ func liveServer(profilesFile, dir, varsFile string, contract *model.Contract) (*
 			return nil, fmt.Errorf("%s: %w", varsFile, err)
 		}
 	}
-	cases, err := conformance.LoadLiveCases(os.DirFS(dir), vars)
+	cases, err := conformance.LoadLiveCases(live, vars)
 	if err != nil {
 		return nil, err
 	}

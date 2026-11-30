@@ -1,0 +1,13 @@
+id: identities/get-user
+description: A user is returned by ID, with the common fields and the user's status.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .users.alice.id }}" }
+    expect:
+      result:
+        id: "{{ .users.alice.id }}"
+        kind: USER
+        username: conformance.alice
+        displayName: Conformance Alice
+        status: STATUS_ACTIVE

@@ -1,0 +1,22 @@
+{
+  "profiles": {
+    "default": {
+      "baseUrl": "https://api.orito.ai",
+      "tokenUrl": "https://auth.orito.ai/api/oauth2/token/abc123",
+      "jwksUrl": "https://portal.orito.ai/.well-known/agent/userinfo/jwks.json",
+      "issuer": "https://portal.orito.ai/agent/userinfo",
+      "clientId": "the conformance bot's client ID",
+      "clientSecret": "the conformance bot's client secret",
+      "tenantId": "abc123"
+    },
+    "noscope": {
+      "baseUrl": "https://api.orito.ai",
+      "tokenUrl": "https://auth.orito.ai/api/oauth2/token/abc123",
+      "jwksUrl": "https://portal.orito.ai/.well-known/agent/userinfo/jwks.json",
+      "issuer": "https://portal.orito.ai/agent/userinfo",
+      "clientId": "a client installed without directory.read",
+      "clientSecret": "its client secret",
+      "tenantId": "abc123"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+id: groups/sub-groups-by-parent
+description: The parent filter returns only the direct sub-groups of a group.
+client: { scopes: [directory.read] }
+steps:
+  - call: getGroups
+    args: { parentId: "{{ .groups.parent.id }}" }
+    expect:
+      result:
+        groups: [{ id: "{{ .groups.child.id }}" }]
+        page: { totalItems: 1, hasMore: false }

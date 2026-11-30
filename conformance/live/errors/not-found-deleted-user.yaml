@@ -1,0 +1,10 @@
+id: errors/not-found-deleted-user
+description: A deleted user is not found by ID and is left out of lists.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { id: "{{ .users.deleted.id }}" }
+    expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }
+  - call: getIdentities
+    args: { keyword: Conformance Deleted }
+    expect: { result: { identities: null, page: { totalItems: 0, hasMore: false } } }

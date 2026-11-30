@@ -1,0 +1,13 @@
+id: identities/batch-mixed-kinds-and-missing
+description: A batch of mixed kinds returns each identity found, in the order asked for, and the IDs that weren't found as missingIds.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentities
+    args: { ids: ["{{ .aiCoworker.id }}", "{{ .users.alice.id }}", "{{ .unknown.userId }}", "{{ .bot.id }}"] }
+    expect:
+      result:
+        identities:
+          - { id: "{{ .aiCoworker.id }}", kind: AI_COWORKER }
+          - { id: "{{ .users.alice.id }}", kind: USER }
+          - { id: "{{ .bot.id }}", kind: BOT }
+        missingIds: ["{{ .unknown.userId }}"]

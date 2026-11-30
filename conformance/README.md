@@ -119,14 +119,17 @@ SDK traffic and plays no exchanges: each session hands the runner a real deploym
 and credential, and the mock only compares the reported outcomes with the case.
 
 ```sh
-go run ./cmd/orito-mock -live profiles.json -cases <dir> [-vars vars.json]
+go run ./cmd/orito-mock -live profiles.json -vars vars.json                # the embedded live cases
+go run ./cmd/orito-mock -live profiles.json -cases <dir> [-vars vars.json]  # live cases from a directory
 ```
+
+The live cases for the public API are in [live/](live/), with the test tenant they expect.
 
 - `-live` names a JSON file of profiles: `{"profiles": {"default": {...}, "<name>": {...}}}`. Each
   profile has `baseUrl`, `tokenUrl`, `jwksUrl`, `issuer`, `clientId`, `clientSecret` and
   `tenantId`, the settings a session hands out. `default` is required.
-- `-cases` names the directory that holds the live cases (not a checkout). A case's ID is its
-  path inside that directory, without `.yaml`.
+- `-cases` names a directory that holds live cases (not a checkout), instead of the embedded
+  `live/`. A case's ID is its path inside that directory, without `.yaml`.
 - Live cases have no `exchanges` and no `clock`. A session's clock starts at the current time, so
   real tokens are valid, and `advanceClock` still moves it. `client.profile` picks a profile; it
   defaults to `default`. `client.scopes` is still the scopes the client asks for.

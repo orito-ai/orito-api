@@ -1,0 +1,7 @@
+id: errors/invalid-attribute-value
+description: A lookup value that doesn't parse as its attribute's type is invalid_argument, with INVALID_ATTRIBUTE_VALUE.
+client: { scopes: [directory.read] }
+steps:
+  - call: getIdentity
+    args: { attribute: "{{ .attributes.seat.id }}", value: one-oh-one }
+    expect: { error: { class: InvalidArgument, code: invalid_argument, httpStatus: 400, serverReasons: [INVALID_ATTRIBUTE_VALUE] } }

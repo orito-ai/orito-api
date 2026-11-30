@@ -1,0 +1,16 @@
+id: groups/get-by-id
+description: A group is returned by ID, with its code, description and parent.
+client: { scopes: [directory.read] }
+steps:
+  - call: getGroup
+    args: { id: "{{ .groups.child.id }}" }
+    expect:
+      result:
+        id: "{{ .groups.child.id }}"
+        displayName: Conformance Platform
+        code: conformance-platform
+        description: The platform team
+        parentId: "{{ .groups.parent.id }}"
+  - call: getGroup
+    args: { id: "{{ .groups.parent.id }}" }
+    expect: { result: { id: "{{ .groups.parent.id }}", parentId: null } }
