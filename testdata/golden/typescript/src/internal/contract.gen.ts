@@ -166,7 +166,6 @@ export const SUBJECT_PREFIX_APP = "app-";
 /* Directory paging and bulk lookups. */
 export const DEFAULT_PAGE_SIZE = 50;
 export const MAX_PAGE_SIZE = 200;
-export const USER_IDS_PER_REQUEST = 200;
 export const MAX_CONCURRENT_LOOKUPS = 8;
 
 /** Connect error codes as they appear on the wire. */
@@ -204,6 +203,20 @@ export const SDK_CODE = {
 } as const;
 
 export type SdkCode = (typeof SDK_CODE)[keyof typeof SDK_CODE];
+
+/** Reasons the server may send in the X-Error-Reason header. A later version may add more. */
+export const SERVER_REASON = {
+  ATTRIBUTE_NOT_UNIQUE: "ATTRIBUTE_NOT_UNIQUE",
+  BATCH_SIZE: "BATCH_SIZE",
+  INVALID_ATTRIBUTE_VALUE: "INVALID_ATTRIBUTE_VALUE",
+  INVALID_ID: "INVALID_ID",
+  INVALID_PAGING: "INVALID_PAGING",
+  MISSING_ARGUMENT: "MISSING_ARGUMENT",
+  RATE_LIMITED: "RATE_LIMITED",
+  RESOURCE_NOT_FOUND: "RESOURCE_NOT_FOUND",
+  SCOPE_MISSING: "SCOPE_MISSING",
+  TENANT_SUSPENDED: "TENANT_SUSPENDED",
+} as const;
 
 /**
  * The public error code for a wire code. The caller's own cancellation is not

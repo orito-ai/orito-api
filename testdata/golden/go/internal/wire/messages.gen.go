@@ -187,6 +187,7 @@ type PagingResponse struct {
 	NextPage   *int32 `json:"nextPage,omitempty"`
 	TotalPages int32  `json:"totalPages,omitempty"`
 	TotalItems Int64  `json:"totalItems,omitempty"`
+	Unbounded  bool   `json:"unbounded,omitempty"`
 }
 
 // StringValues is orito.api.directory.v1.StringValues.

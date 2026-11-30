@@ -172,10 +172,8 @@ subjects:
 directory:
   default_page_size: 50
   max_page_size: 200
-  # GetUsers sets no limit on filter.user_ids, so a bulk lookup splits its IDs
-  # into chunks of one full page each.
-  user_ids_per_request: 200
-  # At most this many GetUser / GetGroup calls in flight for one bulk lookup.
+  # At most this many requests in flight for one bulk lookup, such as the
+  # BatchGetIdentities calls of a lookup larger than max_batch.
   max_concurrent_lookups: 8
 
 errors:
@@ -243,3 +241,27 @@ errors:
   http_status_other: unknown
   # Reasons the SDKs raise themselves.
   sdk_reasons: {}
+  # The reasons the server may send in X-Error-Reason, each with the wire code
+  # it comes with. A response may carry several, comma-separated. A client
+  # must accept a reason not listed here, as a later version may add some.
+  server_reasons:
+    # A request field that must be set is empty, or a lookup names no key.
+    MISSING_ARGUMENT: invalid_argument
+    # An ID isn't in a form the API knows.
+    INVALID_ID: invalid_argument
+    # A batch names no IDs, or more than the RPC's max_batch.
+    BATCH_SIZE: invalid_argument
+    # A page index or page size is negative.
+    INVALID_PAGING: invalid_argument
+    # A lookup by attribute names an attribute whose definition isn't unique.
+    ATTRIBUTE_NOT_UNIQUE: invalid_argument
+    # A lookup value doesn't parse as its attribute's data type.
+    INVALID_ATTRIBUTE_VALUE: invalid_argument
+    # The identity, group or attribute doesn't exist in the caller's tenant.
+    RESOURCE_NOT_FOUND: not_found
+    # The token lacks the scope the RPC needs.
+    SCOPE_MISSING: permission_denied
+    # The caller's tenant is suspended.
+    TENANT_SUSPENDED: permission_denied
+    # The caller made too many requests; see the rate-limit headers.
+    RATE_LIMITED: resource_exhausted

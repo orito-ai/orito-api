@@ -482,7 +482,6 @@
       "required": [
         "default_page_size",
         "max_page_size",
-        "user_ids_per_request",
         "max_concurrent_lookups"
       ],
       "properties": {
@@ -493,9 +492,6 @@
           "$ref": "#/$defs/positiveInt"
         },
         "max_concurrent_lookups": {
-          "$ref": "#/$defs/positiveInt"
-        },
-        "user_ids_per_request": {
           "$ref": "#/$defs/positiveInt"
         }
       }
@@ -511,7 +507,8 @@
         "http_status_to_wire",
         "http_status_other_5xx",
         "http_status_other",
-        "sdk_reasons"
+        "sdk_reasons",
+        "server_reasons"
       ],
       "properties": {
         "wire_codes": {
@@ -551,6 +548,16 @@
           "type": "object",
           "propertyNames": {
             "$ref": "#/$defs/code"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/code"
+          }
+        },
+        "server_reasons": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[A-Z][A-Z0-9_]*$"
           },
           "additionalProperties": {
             "$ref": "#/$defs/code"

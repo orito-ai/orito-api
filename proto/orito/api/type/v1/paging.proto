@@ -16,8 +16,16 @@ message PagingRequest {
 message PagingResponse {
   // The page size the server used, which may differ from the one asked for.
   int32 page_size = 1;
-  // The index of the next page. Absent on the last page.
+  // The index of the next page. Absent on the last page. Always use it to
+  // decide whether to fetch more, rather than total_pages.
   optional int32 next_page = 2;
+  // The number of pages. A lower bound when unbounded is set.
   int32 total_pages = 3;
+  // The number of items in the whole list. A lower bound when unbounded is
+  // set.
   int64 total_items = 4;
+  // Whether the server stopped counting before the end of the list, as it
+  // may for a large list. total_pages and total_items then count only as
+  // far as the server looked, and more items may follow.
+  bool unbounded = 5;
 }

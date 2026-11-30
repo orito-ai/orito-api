@@ -163,7 +163,6 @@ type Subjects struct {
 type Directory struct {
 	DefaultPageSize      int `yaml:"default_page_size"`
 	MaxPageSize          int `yaml:"max_page_size"`
-	UserIDsPerRequest    int `yaml:"user_ids_per_request"`
 	MaxConcurrentLookups int `yaml:"max_concurrent_lookups"`
 }
 
@@ -177,6 +176,8 @@ type Errors struct {
 	HTTPStatusOther    string            `yaml:"http_status_other"`
 	// Empty while the SDKs raise no reason of their own.
 	SDKReasons map[string]string `yaml:"sdk_reasons" contract:"may_be_empty"`
+	// The reasons the server may send, each with the wire code it comes with.
+	ServerReasons map[string]string `yaml:"server_reasons"`
 }
 
 // Pair is one entry of a contract map.
@@ -242,6 +243,7 @@ func (c *Contract) validate() error {
 		{"errors.http_status_to_wire", values(c.Errors.HTTPStatusToWire), wire, "wire_codes"},
 		{"errors.http_status_other_5xx", []string{c.Errors.HTTPStatusOther5xx}, wire, "wire_codes"},
 		{"errors.http_status_other", []string{c.Errors.HTTPStatusOther}, wire, "wire_codes"},
+		{"errors.server_reasons", values(c.Errors.ServerReasons), wire, "wire_codes"},
 		{"token.oauth_errors", values(c.Token.OAuthErrors), wire, "wire_codes"},
 		{"token.oauth_error_by_status", values(c.Token.OAuthErrorByStatus), wire, "wire_codes"},
 		{"token.oauth_error_other_5xx", []string{c.Token.OAuthErrorOther5xx}, wire, "wire_codes"},

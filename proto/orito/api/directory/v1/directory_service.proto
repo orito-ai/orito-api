@@ -12,14 +12,25 @@ import "orito/sdk/v1/options.proto";
 
 // DirectoryService reads a tenant's identities, groups and attribute
 // definitions.
+//
+// Every RPC reads the tenant of the caller's token. An ID or code of another
+// tenant is not found. Errors carry a Connect code and, in the X-Error-Reason
+// header, the reasons the contract lists under errors.server_reasons.
 service DirectoryService {
   // GetIdentity returns one identity by ID.
+  //
+  // Errors: invalid_argument (INVALID_ID, MISSING_ARGUMENT) and not_found
+  // (RESOURCE_NOT_FOUND).
   rpc GetIdentity(GetIdentityRequest) returns (GetIdentityResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
 
   // BatchGetIdentities returns several identities by ID, of any mix of
   // kinds. An ID that isn't found doesn't fail the call.
+  //
+  // Errors: invalid_argument for no IDs or more than max_batch (BATCH_SIZE),
+  // or for any ID that isn't in a form the API knows (INVALID_ID). An ID in
+  // a known form that names nothing goes in missing_ids instead.
   rpc BatchGetIdentities(BatchGetIdentitiesRequest) returns (BatchGetIdentitiesResponse) {
     option (orito.sdk.v1.method) = {
       scope: "directory.read"
@@ -27,28 +38,45 @@ service DirectoryService {
     };
   }
 
-  // ListIdentities lists identities, filtered and paged.
+  // ListIdentities lists identities, filtered and paged, in the order of
+  // display name and then ID.
+  //
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_ID for a group ID).
   rpc ListIdentities(ListIdentitiesRequest) returns (ListIdentitiesResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
 
   // LookupIdentity returns one identity by username or by the value of a
   // unique attribute.
+  //
+  // Errors: invalid_argument when no key is set (MISSING_ARGUMENT), when the
+  // attribute isn't unique (ATTRIBUTE_NOT_UNIQUE), or when the value doesn't
+  // parse as the attribute's type (INVALID_ATTRIBUTE_VALUE); not_found
+  // (RESOURCE_NOT_FOUND) when nothing matches or the attribute doesn't exist.
   rpc LookupIdentity(LookupIdentityRequest) returns (LookupIdentityResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
 
   // GetGroup returns one group by ID.
+  //
+  // Errors: invalid_argument (INVALID_ID, MISSING_ARGUMENT) and not_found
+  // (RESOURCE_NOT_FOUND).
   rpc GetGroup(GetGroupRequest) returns (GetGroupResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
 
   // LookupGroup returns one group by code.
+  //
+  // Errors: invalid_argument (MISSING_ARGUMENT) and not_found
+  // (RESOURCE_NOT_FOUND).
   rpc LookupGroup(LookupGroupRequest) returns (LookupGroupResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
 
-  // ListGroups lists groups, filtered and paged.
+  // ListGroups lists groups, filtered and paged, in the order of display
+  // name and then ID.
+  //
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_ID for parent_id).
   rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -68,7 +96,8 @@ message GetIdentityResponse {
   Identity identity = 1;
 }
 
-// BatchGetIdentitiesRequest names 1 to max_batch identities.
+// BatchGetIdentitiesRequest names 1 to max_batch identities. An ID named
+// more than once is returned once.
 message BatchGetIdentitiesRequest {
   repeated string ids = 1;
 }

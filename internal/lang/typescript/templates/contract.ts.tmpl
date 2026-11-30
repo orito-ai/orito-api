@@ -162,7 +162,6 @@ export const USERINFO_ALLOWED_ALGORITHMS: readonly string[] = Object.freeze([
 /* Directory paging and bulk lookups. */
 {{const "DEFAULT_PAGE_SIZE" (printf "%d" .Directory.DefaultPageSize)}}
 {{const "MAX_PAGE_SIZE" (printf "%d" .Directory.MaxPageSize)}}
-{{const "USER_IDS_PER_REQUEST" (printf "%d" .Directory.UserIDsPerRequest)}}
 {{const "MAX_CONCURRENT_LOOKUPS" (printf "%d" .Directory.MaxConcurrentLookups)}}
 
 /** Connect error codes as they appear on the wire. */
@@ -192,6 +191,14 @@ export const REASON = {
 } as const;
 
 {{end -}}
+/** Reasons the server may send in the X-Error-Reason header. A later version may add more. */
+export const SERVER_REASON = {
+{{- range sorted .Errors.ServerReasons}}
+  {{upper .Key}}: {{q .Key}},
+{{- end}}
+} as const;
+
+
 /**
  * The public error code for a wire code. The caller's own cancellation is not
  * a wire error and never reaches here.

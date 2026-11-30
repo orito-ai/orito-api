@@ -50,6 +50,7 @@ func Generate(m *model.Model) (map[string][]byte, error) {
 var funcs = template.FuncMap{
 	"q":        strconv.Quote,
 	"camel":    camel,
+	"lower":    strings.ToLower,
 	"duration": duration,
 	"float":    func(f float64) string { return strconv.FormatFloat(f, 'g', -1, 64) },
 	"sorted":   model.Sorted,

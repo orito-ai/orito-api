@@ -11,7 +11,10 @@ This repository defines the public Orito API under the package `orito.api`. The 
 | Package prefix | `orito.api.<domain>.v1`, e.g. `orito.api.directory.v1` |
 | Directory model | One `DirectoryService`. `Identity` is the main resource, with a `oneof` per kind |
 | SDK code generation | `orito-sdkgen` generates each SDK's internal layer; the SDKs avoid a protobuf runtime dependency |
-| Paging | Page numbers: `page` and `page_size` in; `next_page`, `total_pages` and `total_items` out |
+| Paging | Page numbers: `page` and `page_size` in; `next_page`, `total_pages` and `total_items` out. `unbounded` marks totals the server stopped counting, which are then lower bounds; clients follow `next_page`, never `total_pages` |
+| List order | Lists are ordered by display name, then ID, so page-number paging is stable |
+| Error reasons | A designed list, `errors.server_reasons` in the contract, sent in `X-Error-Reason`. Clients accept reasons they don't know |
+| Deleted users | Not returned: not found by ID, and left out of lists. `STATUS_DELETED` is kept for a later version |
 | Scopes | Named `<domain>.<access>`, e.g. `directory.read` |
 | Shared types | A common package, `orito.api.type.v1`, for types more than one domain uses, such as paging |
 | Group membership | On `UserDetails` only. Groups have no `ListMembers` |

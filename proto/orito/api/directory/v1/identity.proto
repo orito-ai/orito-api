@@ -47,6 +47,8 @@ message UserDetails {
     STATUS_PENDING_ACTIVATION = 3;
     // Set aside and blocked from signing in; can be restored.
     STATUS_ARCHIVED = 4;
+    // Deleted. Not returned today: a deleted user is not found by ID and is
+    // left out of lists. Kept so that a later version can return them.
     STATUS_DELETED = 5;
   }
 

@@ -27,6 +27,13 @@ from typing import Final
 {{- end}}
 
 {{end -}}
+# Reasons the server may send in the X-Error-Reason header. A later version may
+# add more.
+{{- range sorted .Errors.ServerReasons}}
+{{const (printf "SERVER_REASON_%s" (upper .Key)) (q .Key)}}
+{{- end}}
+
+
 # Production endpoints. Each is the default of a client option.
 {{const "PRODUCTION_BASE_URL" (q .Endpoints.Production.BaseURL)}}
 {{const "PRODUCTION_TOKEN_URL" (q .Endpoints.Production.TokenURL)}}
@@ -171,7 +178,6 @@ _WIRE_CODE_FOR_OAUTH_STATUS: Final[Mapping[int, str]] = MappingProxyType(
 # Directory paging and bulk lookups.
 {{const "DEFAULT_PAGE_SIZE" (int .Directory.DefaultPageSize)}}
 {{const "MAX_PAGE_SIZE" (int .Directory.MaxPageSize)}}
-{{const "USER_IDS_PER_REQUEST" (int .Directory.UserIDsPerRequest)}}
 {{const "MAX_CONCURRENT_LOOKUPS" (int .Directory.MaxConcurrentLookups)}}
 
 _SDK_CODE_FOR_WIRE_CODE: Final[Mapping[str, str]] = MappingProxyType(

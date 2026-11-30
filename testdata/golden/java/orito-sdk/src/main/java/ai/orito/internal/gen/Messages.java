@@ -316,14 +316,19 @@ public final class Messages {
 
   /** {@code orito.api.type.v1.PagingResponse}. */
   public record PagingResponse(
-      int pageSize, @Nullable Integer nextPage, int totalPages, long totalItems) {}
+      int pageSize,
+      @Nullable Integer nextPage,
+      int totalPages,
+      long totalItems,
+      boolean unbounded) {}
 
   public static PagingResponse decodePagingResponse(Map<String, Object> d) {
     return new PagingResponse(
         Decode.int32(d, "pageSize"),
         Decode.optional(d, "nextPage", Decode::int32),
         Decode.int32(d, "totalPages"),
-        Decode.int64(d, "totalItems").orElse(0L));
+        Decode.int64(d, "totalItems").orElse(0L),
+        Decode.bool(d, "unbounded"));
   }
 
   /** {@code orito.api.directory.v1.StringValues}. */
