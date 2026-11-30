@@ -81,7 +81,8 @@ of version control.
   attributes; batches of mixed kinds with missing IDs and duplicates; lookups by username (users
   and AI coworkers) and by unique attribute (string and integer).
 - **Lists**: the order (display name, then ID, across kinds), the kind and group filters (direct
-  members only), sub-groups by parent, page info and following `nextPage`.
+  members only), an unknown kind matching nothing, sub-groups by parent, page info and following
+  `nextPage`.
 - **Errors**: each with its code, HTTP status and reason from `errors.server_reasons`. That means
   unknown IDs, codes, usernames and attribute values; another tenant's IDs; deleted users; malformed
   IDs; non-unique attributes; values that don't parse; and a token without the scope.

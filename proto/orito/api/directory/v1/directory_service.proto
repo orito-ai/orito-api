@@ -112,7 +112,8 @@ message BatchGetIdentitiesResponse {
 // ListIdentitiesRequest filters and pages the identity list. Every filter
 // that is set must match.
 message ListIdentitiesRequest {
-  // Only these kinds. Empty means every kind.
+  // Only these kinds. Empty means every kind. A kind the server doesn't know
+  // matches nothing.
   repeated Identity.Kind kinds = 1;
   // Matches display names and usernames. Empty matches everything.
   string keyword = 2;
