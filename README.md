@@ -39,8 +39,13 @@ public or internal, may use it. `orito-sdkgen` generates only their services.
 ## Using a release
 
 Each release is a Go module tag. The generator and the mock embed the schema and the cases of
-their release, so pinning one version pins all of them. An SDK keeps the version it uses in a file
-and runs:
+their release, so pinning one version pins all of them.
+
+This repository has GitHub's immutable releases enabled: once a release is published, its tag
+and assets can't be moved, changed or deleted, so a version always means the same schema. A fix
+comes as a new version.
+
+An SDK keeps the version it uses in a file and runs:
 
 ```sh
 go run github.com/orito-ai/orito-api/cmd/orito-sdkgen@vX.Y.Z -lang go -out .   # regenerate the SDK's internal layer
