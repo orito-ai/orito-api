@@ -33,16 +33,51 @@ func TestEmbeddedCasesLoad(t *testing.T) {
 
 func TestParseCaseRejects(t *testing.T) {
 	for name, src := range map[string]string{
-		"unknown key":         "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{advanceClock: 1m}]\nbogus: 1\n",
-		"unknown call":        "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: nope, expect: {result: {}}}]\n",
-		"call without expect": "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity}]\n",
-		"result and error":    "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity, expect: {result: {}, error: {}}}]\n",
-		"two endpoints":       "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{advanceClock: 1m}]\nexchanges: [{token: {}, procedure: p}]\n",
-		"no clock":            "id: x\ndescription: d\nsteps: [{advanceClock: 1m}]\n",
-		"profile":             "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nclient: {profile: other}\nsteps: [{advanceClock: 1m}]\n",
+		"unknown key":          "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{advanceClock: 1m}]\nbogus: 1\n",
+		"unknown call":         "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: nope, expect: {result: {}}}]\n",
+		"call without expect":  "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity}]\n",
+		"result and error":     "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity, expect: {result: {}, error: {}}}]\n",
+		"two endpoints":        "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{advanceClock: 1m}]\nexchanges: [{token: {}, procedure: p}]\n",
+		"no clock":             "id: x\ndescription: d\nsteps: [{advanceClock: 1m}]\n",
+		"profile":              "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nclient: {profile: other}\nsteps: [{advanceClock: 1m}]\n",
+		"arg the call lacks":   "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getGroup, args: {kinds: [USER]}, expect: {result: {}}}]\n",
+		"empty list":           "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentities, expect: {result: {identities: []}}}]\n",
+		"empty map":            "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity, args: {id: u}, expect: {result: {customAttributes: {}}}}]\n",
+		"nested empty string":  "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentities, expect: {result: {identities: [{id: u, title: \"\"}]}}}]\n",
+		"empty in an error":    "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity, args: {id: u}, expect: {error: {class: NotFound, serverReasons: []}}}]\n",
+		"args on a clock step": "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{advanceClock: 1m, args: {id: u}}]\n",
 	} {
 		if _, err := parseCase([]byte(src), false); err == nil {
 			t.Errorf("%s: parsed", name)
+		}
+	}
+}
+
+// TestParseCaseNamesTheEmptyValue checks that the error points the case's
+// author at the value to change.
+func TestParseCaseNamesTheEmptyValue(t *testing.T) {
+	src := "id: x\ndescription: d\nsteps: [{call: getIdentities, expect: {result: {identities: [{id: u, title: \"\"}]}}}]\n"
+	for _, live := range []bool{false, true} {
+		in := src
+		if !live {
+			in += "clock: 2026-10-06T12:00:00Z\n"
+		}
+		_, err := parseCase([]byte(in), live)
+		if err == nil || !strings.Contains(err.Error(), "result $.identities[0].title") {
+			t.Errorf("live %v: err = %v", live, err)
+		}
+	}
+}
+
+func TestParseCaseAccepts(t *testing.T) {
+	for name, src := range map[string]string{
+		"null asserts absence": "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentities, args: {kinds: [BOT]}, expect: {result: {identities: null}}}]\n",
+		"any result":           "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity, args: {id: u}, expect: {result: {}}}]\n",
+		"any element":          "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentities, expect: {result: {identities: [{}, {}]}}}]\n",
+		"not retried":          "id: x\ndescription: d\nclock: 2026-10-06T12:00:00Z\nsteps: [{call: getIdentity, args: {id: u}, expect: {result: {id: u}, sleeps: []}}]\n",
+	} {
+		if _, err := parseCase([]byte(src), false); err != nil {
+			t.Errorf("%s: %v", name, err)
 		}
 	}
 }

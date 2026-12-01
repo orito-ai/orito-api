@@ -50,6 +50,49 @@ func TestExchangesMatchSchema(t *testing.T) {
 	}
 }
 
+// TestCaseKindsAreKnown checks that every kinds arg, in the embedded and the
+// live cases, names a kind that ListIdentitiesRequest.kinds takes. No case pins
+// how an SDK sends a kind it doesn't know, so a case can't rely on what reaches
+// the server, and KIND_UNSPECIFIED names no kind.
+func TestCaseKindsAreKnown(t *testing.T) {
+	md, ok := schemaMethods(t)["orito.api.directory.v1.DirectoryService/ListIdentities"]
+	if !ok {
+		t.Fatal("no ListIdentities")
+	}
+	values := md.Input().Fields().ByName("kinds").Enum().Values()
+	known := map[string]bool{}
+	for i := 0; i < values.Len(); i++ {
+		if v := values.Get(i); v.Number() != 0 {
+			known[strings.TrimPrefix(string(v.Name()), "KIND_")] = true
+		}
+	}
+	embedded, err := LoadCases(schema.Cases())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, live := embeddedLiveCases(t)
+	for prefix, cases := range map[string][]*Case{"cases/": embedded, "live/": live} {
+		for _, c := range cases {
+			for i, s := range c.Steps {
+				v, ok := s.Args["kinds"]
+				if !ok {
+					continue
+				}
+				list, ok := v.([]any)
+				if !ok {
+					t.Errorf("%s%s: step %d: kinds is %v, want a list", prefix, c.ID, i, v)
+					continue
+				}
+				for _, k := range list {
+					if name, _ := k.(string); !known[name] {
+						t.Errorf("%s%s: step %d: kind %v is not an Identity.Kind (written without KIND_, and not UNSPECIFIED)", prefix, c.ID, i, k)
+					}
+				}
+			}
+		}
+	}
+}
+
 func checkJSON(t *testing.T, id string, i int, what string, v any, md protoreflect.MessageDescriptor) {
 	t.Helper()
 	b, err := json.Marshal(v)

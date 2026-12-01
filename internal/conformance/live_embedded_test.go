@@ -14,25 +14,7 @@ import (
 // that names a missing variable, an unknown call or an unknown profile fails
 // here rather than against a deployment.
 func TestEmbeddedLiveCasesLoad(t *testing.T) {
-	live, err := fs.Sub(schema.LiveCases(), "conformance/live")
-	if err != nil {
-		t.Fatal(err)
-	}
-	vb, err := fs.ReadFile(live, "vars.example.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var vars any
-	if err := json.Unmarshal(vb, &vars); err != nil {
-		t.Fatal(err)
-	}
-	cases, err := LoadLiveCases(live, vars)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(cases) == 0 {
-		t.Fatal("no live cases")
-	}
+	live, cases := embeddedLiveCases(t)
 	pb, err := fs.ReadFile(live, "profiles.example.json")
 	if err != nil {
 		t.Fatal(err)
@@ -62,4 +44,30 @@ func TestEmbeddedLiveCasesLoad(t *testing.T) {
 			}
 		}
 	}
+}
+
+// embeddedLiveCases renders the embedded live cases with the example
+// variables. It also returns the file system they were read from.
+func embeddedLiveCases(t *testing.T) (fs.FS, []*Case) {
+	t.Helper()
+	live, err := fs.Sub(schema.LiveCases(), "conformance/live")
+	if err != nil {
+		t.Fatal(err)
+	}
+	vb, err := fs.ReadFile(live, "vars.example.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vars any
+	if err := json.Unmarshal(vb, &vars); err != nil {
+		t.Fatal(err)
+	}
+	cases, err := LoadLiveCases(live, vars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) == 0 {
+		t.Fatal("no live cases")
+	}
+	return live, cases
 }

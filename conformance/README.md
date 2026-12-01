@@ -59,6 +59,10 @@ The procedures are `orito.api.directory.v1.DirectoryService`'s. `kinds` are writ
 `KIND_` prefix, as `kind` is reported. A `listAll…` call asks for pages of 200 and follows
 `nextPage` until a response has none.
 
+A call takes only the args listed for it; the mock rejects a case with any other arg when it loads.
+This repository's tests also check that every `kinds` arg in its cases names an `Identity.Kind`
+other than `UNSPECIFIED`, because no case pins how an SDK sends a kind it doesn't know.
+
 ## Canonical results
 
 Field names are camelCase. Times are RFC 3339 in UTC. Empty strings, empty lists and maps, zero
@@ -95,6 +99,10 @@ times and absent values are left out; booleans and numbers are always present.
 An expected result or error lists only the fields it checks; a `null` asserts a field is absent.
 Arrays must have the same length. With `exact: true` the whole value must match. `sleeps` lists
 the exact backoff delays of a call; an empty list asserts it wasn't retried.
+
+An expected result or error never holds an empty string, list or map under a key, since a
+canonical result leaves those out and the key would be missing; write `null` instead. The mock
+rejects such a case when it loads.
 
 ## Exchanges
 
