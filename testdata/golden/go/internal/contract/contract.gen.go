@@ -240,6 +240,7 @@ const (
 	ServerReasonBatchSize             = "BATCH_SIZE"
 	ServerReasonInvalidAttributeValue = "INVALID_ATTRIBUTE_VALUE"
 	ServerReasonInvalidID             = "INVALID_ID"
+	ServerReasonInvalidKind           = "INVALID_KIND"
 	ServerReasonInvalidPaging         = "INVALID_PAGING"
 	ServerReasonMissingArgument       = "MISSING_ARGUMENT"
 	ServerReasonRateLimited           = "RATE_LIMITED"
