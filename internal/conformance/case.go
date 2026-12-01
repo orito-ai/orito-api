@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -101,12 +102,24 @@ func (d *Duration) UnmarshalYAML(n *yaml.Node) error {
 	return nil
 }
 
-// Calls a case may make. Each runner maps them to its SDK's API.
-var calls = map[string]bool{
-	"getIdentity": true, "getIdentities": true, "listAllIdentities": true,
-	"getGroup": true, "getGroups": true, "listAllGroups": true,
-	"verifyUserInfo": true, "verifyUserInfoToken": true,
+// Calls a case may make, and the args each takes, as conformance/README.md
+// lists them. Each runner maps them to its SDK's API. The call names are also
+// listed in conformance/case.schema.json; keep the two in step.
+var calls = map[string][]string{
+	"getIdentity":         {"id", "username", "attribute", "value"},
+	"getIdentities":       identityListArgs,
+	"listAllIdentities":   identityListArgs,
+	"getGroup":            {"id", "code"},
+	"getGroups":           groupListArgs,
+	"listAllGroups":       groupListArgs,
+	"verifyUserInfo":      {"meta"},
+	"verifyUserInfoToken": {"token"},
 }
+
+var (
+	identityListArgs = []string{"ids", "usernames", "kinds", "groupIds", "keyword", "page", "pageSize"}
+	groupListArgs    = []string{"ids", "codes", "keyword", "parentId", "page", "pageSize"}
+)
 
 // casesDir is where cases live inside the cases file system.
 const casesDir = "conformance/cases"
@@ -182,12 +195,29 @@ func (c *Case) validate(live bool) error {
 			return fmt.Errorf("step %d: a step is a call or a clock advance, not both", i)
 		case s.Call == "" && s.AdvanceClock <= 0:
 			return fmt.Errorf("step %d: needs a call or a positive advanceClock", i)
-		case s.Call != "" && !calls[s.Call]:
+		case s.Call == "" && len(s.Args) > 0:
+			return fmt.Errorf("step %d: a clock advance takes no args", i)
+		case s.Call != "" && calls[s.Call] == nil:
 			return fmt.Errorf("step %d: unknown call %q", i, s.Call)
 		case s.Call != "" && s.Expect == nil:
 			return fmt.Errorf("step %d: a call needs an expect", i)
 		case s.Expect != nil && (s.Expect.Result == nil) == (s.Expect.Error == nil):
 			return fmt.Errorf("step %d: expect exactly one of result and error", i)
+		}
+		for _, k := range sortedKeys(s.Args) {
+			if !slices.Contains(calls[s.Call], k) {
+				return fmt.Errorf("step %d: %s takes no arg %q", i, s.Call, k)
+			}
+		}
+		if s.Expect != nil {
+			for _, e := range []struct {
+				what string
+				v    any
+			}{{"result", s.Expect.Result}, {"error", s.Expect.Error}} {
+				if at := emptyValue("$", e.v); at != "" {
+					return fmt.Errorf("step %d: %s %s: canonical results leave out empty values, so this never matches; write null to assert absence", i, e.what, at)
+				}
+			}
 		}
 	}
 	for i, e := range c.Exchanges {
@@ -208,4 +238,44 @@ func (c *Case) validate(live bool) error {
 		}
 	}
 	return nil
+}
+
+// emptyValue returns the path of the first empty string, list or map held by
+// a key of an expected result or error, or "" if there is none. Canonical
+// results leave those out, so an expectation holding one can never match: a
+// missing key fails Compare. An empty array element or an empty top-level
+// value is allowed: there `{}` means "any element" or "any result".
+func emptyValue(at string, v any) string {
+	switch t := v.(type) {
+	case map[string]any:
+		for _, k := range sortedKeys(t) {
+			if isEmpty(t[k]) {
+				return at + "." + k
+			}
+			if p := emptyValue(at+"."+k, t[k]); p != "" {
+				return p
+			}
+		}
+	case []any:
+		for i, x := range t {
+			if p := emptyValue(fmt.Sprintf("%s[%d]", at, i), x); p != "" {
+				return p
+			}
+		}
+	}
+	return ""
+}
+
+// isEmpty reports whether v is an empty string, list or map. Unlike dropZero,
+// it keeps 0 and false, which canonical results report.
+func isEmpty(v any) bool {
+	switch t := v.(type) {
+	case string:
+		return t == ""
+	case []any:
+		return len(t) == 0
+	case map[string]any:
+		return len(t) == 0
+	}
+	return false
 }
