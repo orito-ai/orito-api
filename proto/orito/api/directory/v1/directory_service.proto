@@ -41,7 +41,8 @@ service DirectoryService {
   // ListIdentities lists identities, filtered and paged, in the order of
   // display name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_ID for a group ID).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_ID for a
+  // group ID).
   rpc ListIdentities(ListIdentitiesRequest) returns (ListIdentitiesResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -112,8 +113,8 @@ message BatchGetIdentitiesResponse {
 // ListIdentitiesRequest filters and pages the identity list. Every filter
 // that is set must match.
 message ListIdentitiesRequest {
-  // Only these kinds. Empty means every kind. A kind the server doesn't know
-  // matches nothing.
+  // Only these kinds. Empty means every kind. KIND_UNSPECIFIED, or a kind the
+  // server doesn't know, is invalid_argument (INVALID_KIND).
   repeated Identity.Kind kinds = 1;
   // Matches display names and usernames. Empty matches everything.
   string keyword = 2;

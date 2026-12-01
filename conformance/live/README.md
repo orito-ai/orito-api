@@ -81,8 +81,7 @@ of version control.
   attributes; batches of mixed kinds with missing IDs and duplicates; lookups by username (users
   and AI coworkers) and by unique attribute (string and integer).
 - **Lists**: the order (display name, then ID, across kinds), the kind and group filters (direct
-  members only), an unknown kind matching nothing, sub-groups by parent, page info and following
-  `nextPage`.
+  members only), sub-groups by parent, page info and following `nextPage`.
 - **Errors**: each with its code, HTTP status and reason from `errors.server_reasons`. That means
   unknown IDs, codes, usernames and attribute values; another tenant's IDs; deleted users; malformed
   IDs; non-unique attributes; values that don't parse; and a token without the scope.
@@ -90,5 +89,5 @@ of version control.
 Some reasons aren't covered here, because an SDK doesn't reliably send the request that would
 cause them. `BATCH_SIZE` can't be reached, since the SDKs split a batch over `max_batch`.
 `INVALID_PAGING` and `MISSING_ARGUMENT` may be caught by an SDK's own argument checks before any
-request is sent. Cover those three in the service's own API tests, which call the procedures
-directly.
+request is sent. `INVALID_KIND` needs a kind the SDK doesn't know, and no case pins how an SDK
+sends one. Cover those four in the service's own API tests, which call the procedures directly.

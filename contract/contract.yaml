@@ -253,6 +253,8 @@ errors:
     BATCH_SIZE: invalid_argument
     # A page index or page size is negative.
     INVALID_PAGING: invalid_argument
+    # A kind filter names KIND_UNSPECIFIED or a kind the server doesn't know.
+    INVALID_KIND: invalid_argument
     # A lookup by attribute names an attribute whose definition isn't unique.
     ATTRIBUTE_NOT_UNIQUE: invalid_argument
     # A lookup value doesn't parse as its attribute's data type.
