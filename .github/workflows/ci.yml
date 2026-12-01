@@ -31,25 +31,6 @@ jobs:
       - name: Build, lint and format check
         run: make lint
 
-  # Pushes main to buf.build/orito-ai/orito-api under the label "main", the
-  # registry's default label. Releases push their tag in release.yml.
-  push:
-    name: push to the BSR
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # buf push --git-metadata labels the commit with each branch and tag on
-      # origin that points at it.
-      - uses: bufbuild/buf-action@85aebf73123b5c15fd5528aaecbf9129cddf7fa7 # v1.6.0
-        with:
-          version: ${{ env.BUF_VERSION }}
-          token: ${{ secrets.BSR_TOKEN }}
-          push: true
-          push_disable_create: true
-
   # Compares the schema with the pull request's base branch. Releases compare
   # with the previous tag in release.yml.
   breaking:

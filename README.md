@@ -46,9 +46,8 @@ and assets can't be moved, changed or deleted, so a version always means the sam
 comes as a new version.
 
 The schema is also published to the Buf Schema Registry as
-[`buf.build/orito-ai/orito-api`](https://buf.build/orito-ai/orito-api). Each release is the label
-of its tag (`vX.Y.Z`), and `main`, the default label, follows the main branch and may hold
-unreleased changes.
+[`buf.build/orito-ai/orito-api`](https://buf.build/orito-ai/orito-api), each release under the
+label of its tag (`vX.Y.Z`). `buf.md` is the module's page there.
 
 An SDK keeps the version it uses in a file and runs:
 
@@ -77,7 +76,7 @@ make format     # rewrite the protos in buf's format
 CI runs the same targets, and also checks every pull request for breaking changes against its
 base branch. A release is a pushed `vX.Y.Z` tag; `release.yml` compares it with the previous tag
 (`scripts/check-release.sh`), fails a breaking change that isn't a breaking version bump, and
-then pushes the schema to the BSR. Each push to main is pushed to the BSR as well.
+then pushes the schema to the BSR.
 
 The language checks need `tsc`, `python3` and `ruff`, and `javac`, `java` and a google-java-format
 jar. Each comes from `PATH` or an `ORITO_*` variable, and its check is skipped locally without it.
