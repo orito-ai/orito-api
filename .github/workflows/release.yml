@@ -34,8 +34,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: scripts/check-release.sh "$TAG"
 
-  push:
-    name: push to the BSR
+  publish:
+    name: publish to the BSR
     needs: breaking
     runs-on: ubuntu-latest
     steps:
