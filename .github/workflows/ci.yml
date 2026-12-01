@@ -52,6 +52,28 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: make breaking BREAKING_AGAINST=".git#ref=refs/remotes/origin/${BASE_REF}"
 
+  # The protos are published to main by a direct push after each server
+  # release (see README.md), so a pull request may not change them.
+  published-protos:
+    name: published protos
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Reject changes to the published protos
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- proto/orito/api proto/orito/sdk)
+          if [ -n "$changed" ]; then
+            echo "::error::These files are published from the server's schema and can't be changed by a pull request. Open an issue instead."
+            echo "$changed"
+            exit 1
+          fi
+
   generator:
     name: generator
     runs-on: ubuntu-latest

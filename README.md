@@ -32,9 +32,15 @@ Design documents live in `design/`.
 | `conformance/live/` | Cases that run the SDKs against a real deployment, and the test tenant they expect ([conformance/live/README.md](conformance/live/README.md)) |
 | `design/` | Design documents: why the API looks the way it does |
 
-The `orito.api.*` packages are the public API the SDKs call (`design/public-api.md`). This
-repository is their source of truth, and the prefix is reserved for them: no other package,
-public or internal, may use it. `orito-sdkgen` generates only their services.
+The `orito.api.*` packages are the public API the SDKs call (`design/public-api.md`). The
+prefix is reserved for them: no other package, public or internal, may use it. `orito-sdkgen`
+generates only their services.
+
+The protos under `proto/orito/api/` and `proto/orito/sdk/` are maintained with the Orito server,
+and published to `main` here after each server release that serves them. So this repository
+never describes an API the server doesn't serve yet. A pull request that changes them fails CI;
+to propose a change to the schema, open an issue. Everything else here, such as
+`contract/contract.yaml`, the conformance cases and the generator, is changed by pull request.
 
 ## Using a release
 
@@ -84,8 +90,11 @@ Set `ORITO_REQUIRE_TOOLS=1` to make a missing tool fail, as CI does.
 
 ### Changing the schema
 
-- The public API is designed here: its names, numbers and comments are ours, not copied from
-  anywhere. Comments become the API's reference docs, so write them for the people calling it.
+The schema itself is published here, not edited here (see [Layout](#layout)). These are the
+rules its changes follow, wherever they are made:
+
+- The public API's names, numbers and comments are ours, not copied from anywhere. Comments
+  become the API's reference docs, so write them for the people calling it.
 - Every RPC needs `(orito.sdk.v1.method).scope`, and an RPC that takes a list of IDs needs
   `max_batch`.
 - Types more than one `orito.api` domain uses go in `orito.api.type.v1`.

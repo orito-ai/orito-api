@@ -7,7 +7,7 @@ This repository defines the public Orito API under the package `orito.api`. The 
 
 | Decision | Choice |
 |---|---|
-| Where the API is defined | This repository. It is the source of truth for every `orito.api` package |
+| Where the API is defined | With the server, which publishes the protos of every `orito.api` package here after each release that serves them. This repository is where SDKs and readers get them |
 | Package prefix | `orito.api.<domain>.v1`, e.g. `orito.api.directory.v1` |
 | Directory model | One `DirectoryService`. `Identity` is the main resource, with a `oneof` per kind |
 | SDK code generation | `orito-sdkgen` generates each SDK's internal layer; the SDKs avoid a protobuf runtime dependency |
