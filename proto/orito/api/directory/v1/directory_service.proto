@@ -41,8 +41,8 @@ service DirectoryService {
   // ListIdentities lists identities, filtered and paged, in the order of
   // display name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_ID for a
-  // group ID).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_KEYWORD,
+  // INVALID_ID for a group ID).
   rpc ListIdentities(ListIdentitiesRequest) returns (ListIdentitiesResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -77,7 +77,8 @@ service DirectoryService {
   // ListGroups lists groups, filtered and paged, in the order of display
   // name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_ID for parent_id).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_KEYWORD, INVALID_ID for
+  // parent_id).
   rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -116,7 +117,8 @@ message ListIdentitiesRequest {
   // Only these kinds. Empty means every kind. KIND_UNSPECIFIED, or a kind the
   // server doesn't know, is invalid_argument (INVALID_KIND).
   repeated Identity.Kind kinds = 1;
-  // Matches display names and usernames. Empty matches everything.
+  // Matches display names and usernames. Empty matches everything. More
+  // than 20 whitespace-separated words is invalid_argument (INVALID_KEYWORD).
   string keyword = 2;
   // Group IDs. A user who belongs directly to any of them matches; bots and
   // AI coworkers belong to no groups. Empty means every group.
@@ -167,7 +169,8 @@ message LookupGroupResponse {
 // ListGroupsRequest filters and pages the group list. Every filter that is
 // set must match.
 message ListGroupsRequest {
-  // Matches display names. Empty matches everything.
+  // Matches display names. Empty matches everything. More than 20
+  // whitespace-separated words is invalid_argument (INVALID_KEYWORD).
   string keyword = 1;
   // Only the direct sub-groups of this group. Absent means groups at every
   // level.
