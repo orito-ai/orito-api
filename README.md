@@ -10,9 +10,9 @@ messages on the wire, and the constants around them (headers, error codes, retry
 settings). A generator turns it into the internal layer of each SDK. The SDKs' public APIs stay
 hand-written.
 
-**Status:** pre-release. The API is defined here but not served yet, and its production endpoints
-in `contract/contract.yaml` will change before the first SDK release. Until v1.0.0, a minor
-release may contain breaking changes.
+**Status:** pre-release. The API is published here but not served yet, and its production
+endpoints in `contract/contract.yaml` will change before the first SDK release. Until v1.0.0, a
+minor release may contain breaking changes.
 
 `orito-sdkgen -lang go|typescript|python|java` generates, for each SDK, the procedure paths and
 limits, the contract constants, and the wire messages with their decoders (and, where the language
@@ -32,9 +32,22 @@ Design documents live in `design/`.
 | `conformance/live/` | Cases that run the SDKs against a real deployment, and the test tenant they expect ([conformance/live/README.md](conformance/live/README.md)) |
 | `design/` | Design documents: why the API looks the way it does |
 
-The `orito.api.*` packages are the public API the SDKs call (`design/public-api.md`). This
-repository is their source of truth, and the prefix is reserved for them: no other package,
-public or internal, may use it. `orito-sdkgen` generates only their services.
+The `orito.api.*` packages are the public API the SDKs call (`design/public-api.md`). The
+prefix is reserved for them: no other package, public or internal, may use it. `orito-sdkgen`
+generates only their services.
+
+We maintain the protos under `proto/orito/api/` and `proto/orito/sdk/` with the source code of
+the Orito service at `https://api.orito.ai`. After each release of the service, we push them to
+`main` here. Before the push, `make accept-protos` regenerates the golden files in
+`testdata/golden` from them and checks the result; the push includes those golden files. The push
+comes before that release is deployed, so `main` can be ahead of the service for a while
+([Development](#development) says when to tag a release). A pull request that changes them fails
+CI; to propose a change to the schema, open an issue. Everything else here, such as
+`contract/contract.yaml`, the conformance cases and the generator, is changed by pull request.
+
+The protos carry two kinds of options that the service uses, from
+[`buf.build/cybozu/protobuf`](https://buf.build/cybozu/protobuf): the input validation rules
+(`cybozu.validate`) and the stability of each element (`cybozu.stability`).
 
 ## Using a release
 
@@ -70,13 +83,12 @@ You need [`buf`](https://buf.build/docs/installation) and either `uv` or `pipx`.
 ```sh
 make check      # build, lint, format check, contract validation, generator tests
 make breaking   # compare the schema with main (WIRE_JSON rules)
-make format     # rewrite the protos in buf's format
 ```
 
 CI runs the same targets, and also checks every pull request for breaking changes against its
-base branch. A release is a pushed `vX.Y.Z` tag; `release.yml` compares it with the previous tag
-(`scripts/check-release.sh`), fails a breaking change that isn't a breaking version bump, and
-then pushes the schema to the BSR.
+base branch. A release is a pushed `vX.Y.Z` tag, made only once the service serves the protos it
+contains. `release.yml` compares it with the previous tag (`scripts/check-release.sh`), fails a
+breaking change that isn't a breaking version bump, and then pushes the schema to the BSR.
 
 The language checks need `tsc`, `python3` and `ruff`, and `javac`, `java` and a google-java-format
 jar. Each comes from `PATH` or an `ORITO_*` variable, and its check is skipped locally without it.
@@ -84,8 +96,11 @@ Set `ORITO_REQUIRE_TOOLS=1` to make a missing tool fail, as CI does.
 
 ### Changing the schema
 
-- The public API is designed here: its names, numbers and comments are ours, not copied from
-  anywhere. Comments become the API's reference docs, so write them for the people calling it.
+The schema itself is published here, not edited here (see [Layout](#layout)). Its changes
+follow these rules:
+
+- The public API's names, numbers and comments are ours, not copied from anywhere. Comments
+  become the API's reference docs, so write them for the people calling it.
 - Every RPC needs `(orito.sdk.v1.method).scope`, and an RPC that takes a list of IDs needs
   `max_batch`.
 - Types more than one `orito.api` domain uses go in `orito.api.type.v1`.

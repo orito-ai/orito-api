@@ -3,7 +3,12 @@ name: CI
 on:
   push:
     branches: [main]
+  # edited covers a change of the base branch, which the jobs that diff
+  # against the base must check again. It also fires on a title or body edit,
+  # which reruns the jobs on the same commit; skipping them instead would
+  # replace an earlier failure with a skipped, passing check.
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -51,6 +56,28 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: make breaking BREAKING_AGAINST=".git#ref=refs/remotes/origin/${BASE_REF}"
+
+  # We push the protos to main after each release of the Orito service (see
+  # README.md), so a pull request may not change them.
+  published-protos:
+    name: published protos
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Reject changes to the published protos
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- proto/orito/api proto/orito/sdk)
+          if [ -n "$changed" ]; then
+            echo "::error::We publish these files from the Orito service's source code, so a pull request can't change them. Open an issue instead."
+            echo "$changed"
+            exit 1
+          fi
 
   generator:
     name: generator
