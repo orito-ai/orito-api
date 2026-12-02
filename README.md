@@ -42,6 +42,10 @@ never describes an API the server doesn't serve yet. A pull request that changes
 to propose a change to the schema, open an issue. Everything else here, such as
 `contract/contract.yaml`, the conformance cases and the generator, is changed by pull request.
 
+The protos carry two kinds of server options from
+[`buf.build/cybozu/protobuf`](https://buf.build/cybozu/protobuf): the input validation rules
+(`cybozu.validate`) and the stability of each element (`cybozu.stability`).
+
 ## Using a release
 
 Each release is a Go module tag. The generator and the mock embed the schema and the cases of

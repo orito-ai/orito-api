@@ -12,6 +12,9 @@ The Protocol Buffers schema of the Orito public API, shared by the Orito SDKs
 - `orito.sdk.v1`: custom options that record what the SDKs need to know about an RPC, such as
   its OAuth scope and batch limit. The server never reads them.
 
+The messages also carry the server's input validation rules and the stability of each element,
+as options from [`buf.build/cybozu/protobuf`](https://buf.build/cybozu/protobuf).
+
 Only the JSON form of these messages is on the wire. Releases are checked for breaking changes
 with buf's `WIRE_JSON` rules.
 

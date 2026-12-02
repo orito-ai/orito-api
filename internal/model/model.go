@@ -20,6 +20,9 @@ import (
 	"google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/dynamicpb"
 	"gopkg.in/yaml.v3"
+
+	_ "github.com/cybozu/protobuf/cybozu/stability"
+	_ "github.com/cybozu/protobuf/cybozu/validate"
 )
 
 // Paths inside the schema file system.
@@ -131,6 +134,26 @@ func loadContract(fsys fs.FS) (*Contract, error) {
 	return &c, nil
 }
 
+// Resolver finds the files the protos under proto/ import: their own files in
+// fsys, the well-known types, and the options of buf.build/cybozu/protobuf,
+// which the Go packages of github.com/cybozu/protobuf register.
+func Resolver(fsys fs.FS) protocompile.Resolver {
+	return protocompile.WithStandardImports(protocompile.CompositeResolver{
+		&protocompile.SourceResolver{
+			Accessor: func(name string) (io.ReadCloser, error) {
+				return fsys.Open(path.Join(protoDir, name))
+			},
+		},
+		protocompile.ResolverFunc(func(name string) (protocompile.SearchResult, error) {
+			fd, err := protoregistry.GlobalFiles.FindFileByPath(name)
+			if err != nil {
+				return protocompile.SearchResult{}, err
+			}
+			return protocompile.SearchResult{Desc: fd}, nil
+		}),
+	})
+}
+
 func loadServices(fsys fs.FS) ([]Service, []Message, []Enum, error) {
 	var names []string
 	err := fs.WalkDir(fsys, protoDir, func(p string, d fs.DirEntry, err error) error {
@@ -147,13 +170,7 @@ func loadServices(fsys fs.FS) ([]Service, []Message, []Enum, error) {
 	}
 	sort.Strings(names)
 
-	compiler := protocompile.Compiler{
-		Resolver: protocompile.WithStandardImports(&protocompile.SourceResolver{
-			Accessor: func(name string) (io.ReadCloser, error) {
-				return fsys.Open(path.Join(protoDir, name))
-			},
-		}),
-	}
+	compiler := protocompile.Compiler{Resolver: Resolver(fsys)}
 	files, err := compiler.Compile(context.Background(), names...)
 	if err != nil {
 		return nil, nil, nil, err

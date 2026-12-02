@@ -3,9 +3,7 @@ package conformance
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"io/fs"
-	"path"
 	"strings"
 	"testing"
 
@@ -15,6 +13,7 @@ import (
 	"google.golang.org/protobuf/types/dynamicpb"
 
 	schema "github.com/orito-ai/orito-api"
+	"github.com/orito-ai/orito-api/internal/model"
 )
 
 // TestExchangesMatchSchema decodes every procedure exchange's request and
@@ -119,13 +118,7 @@ func schemaMethods(t *testing.T) map[string]protoreflect.MethodDescriptor {
 	if err != nil {
 		t.Fatal(err)
 	}
-	compiler := protocompile.Compiler{
-		Resolver: protocompile.WithStandardImports(&protocompile.SourceResolver{
-			Accessor: func(name string) (io.ReadCloser, error) {
-				return schema.FS().Open(path.Join("proto", name))
-			},
-		}),
-	}
+	compiler := protocompile.Compiler{Resolver: model.Resolver(schema.FS())}
 	files, err := compiler.Compile(context.Background(), names...)
 	if err != nil {
 		t.Fatal(err)
