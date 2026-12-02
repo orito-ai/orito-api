@@ -7,7 +7,7 @@ BREAKING_AGAINST ?= .git\#branch=main
 # check-jsonschema, run without installing it: uvx if present, else pipx.
 JSONSCHEMA := $(shell command -v uvx >/dev/null 2>&1 && echo "uvx -q check-jsonschema@$(CHECK_JSONSCHEMA_VERSION)" || echo "pipx run check-jsonschema==$(CHECK_JSONSCHEMA_VERSION)")
 
-.PHONY: check lint format breaking contract test golden
+.PHONY: check lint format breaking contract test golden accept-protos
 
 check: lint contract test
 
@@ -43,3 +43,9 @@ test:
 # Rewrite testdata/golden from the current generator output. Review the diff.
 golden:
 	go test ./internal/lang/... -run TestGolden -update
+
+# Run after the protos under proto/orito/ are replaced: regenerate the golden
+# files, then lint, compare with main and test. Our publish job runs it before
+# each push, so what it runs is what a published copy must pass. It needs only
+# Go and buf.
+accept-protos: golden lint breaking test

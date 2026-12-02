@@ -38,8 +38,9 @@ generates only their services.
 
 We maintain the protos under `proto/orito/api/` and `proto/orito/sdk/` with the source code of
 the Orito service at `https://api.orito.ai`. After each release of the service, we push them to
-`main` here, with the golden files in `testdata/golden` regenerated from them. The push comes
-before that release is deployed, so `main` can be ahead of the service for a while
+`main` here. Before the push, `make accept-protos` regenerates the golden files in
+`testdata/golden` from them and checks the result; the push includes those golden files. The push
+comes before that release is deployed, so `main` can be ahead of the service for a while
 ([Development](#development) says when to tag a release). A pull request that changes them fails
 CI; to propose a change to the schema, open an issue. Everything else here, such as
 `contract/contract.yaml`, the conformance cases and the generator, is changed by pull request.
