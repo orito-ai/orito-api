@@ -2,6 +2,8 @@ version: v2
 modules:
   - path: proto
     name: buf.build/orito-ai/orito-api
+deps:
+  - buf.build/cybozu/protobuf
 lint:
   use:
     - STANDARD
