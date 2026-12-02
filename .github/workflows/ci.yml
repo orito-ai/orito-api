@@ -89,9 +89,44 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - uses: ./.github/actions/setup-tools
+      # The TypeScript golden output is type-checked with the SDK's tsc.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
 
+      - name: Install tsc
+        run: npm install --prefix "$RUNNER_TEMP/tsc" typescript@7.0.2
+
+      # The Python golden output is byte-compiled and checked with the SDK's ruff.
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+
+      - name: Install python and ruff
+        run: uv venv --python 3.10 "$RUNNER_TEMP/py" && uv pip install --python "$RUNNER_TEMP/py" ruff==0.17.0
+
+      # The Java golden output is compiled at --release 17 and checked with the SDK's
+      # google-java-format (same version and checksum as orito-sdk-java's scripts/format.sh).
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Fetch google-java-format
+        env:
+          GJF_VERSION: 1.37.0
+          GJF_SHA256: 834b2a0c38cb774953322a84b5ca3f2f40dd3156650b3cd44d3b744345962f7a
+        run: |
+          jar="$RUNNER_TEMP/google-java-format.jar"
+          curl -fsSL -o "$jar" "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format-$GJF_VERSION-all-deps.jar"
+          echo "$GJF_SHA256  $jar" | sha256sum -c -
+
+      # Every tool above is installed, so a missing one is a failure, not a skip.
       - name: Format, vet and test (including golden output)
+        env:
+          ORITO_REQUIRE_TOOLS: "1"
+          ORITO_TSC: ${{ runner.temp }}/tsc/node_modules/.bin/tsc
+          ORITO_PYTHON: ${{ runner.temp }}/py/bin/python
+          ORITO_RUFF: ${{ runner.temp }}/py/bin/ruff
+          ORITO_GJF_JAR: ${{ runner.temp }}/google-java-format.jar
         run: make test
 
   contract:
