@@ -1,13 +1,13 @@
 # Design: the public Orito API
 
-This repository defines the public Orito API under the package `orito.api`. The service at
-`https://api.orito.ai` implements it, and the four SDKs call it.
+The server publishes the public Orito API to this repository, under the package `orito.api`.
+The service at `https://api.orito.ai` implements it, and the four SDKs call it.
 
 ## Decisions
 
 | Decision | Choice |
 |---|---|
-| Where the API is defined | With the server, which publishes the protos of every `orito.api` package here after each release that serves them. This repository is where SDKs and readers get them |
+| Where the API is defined | With the server, which publishes the protos of every `orito.api` package here after each of its releases. This repository is where SDKs and readers get them, and its releases wait until the service serves their protos |
 | Package prefix | `orito.api.<domain>.v1`, e.g. `orito.api.directory.v1` |
 | Directory model | One `DirectoryService`. `Identity` is the main resource, with a `oneof` per kind |
 | SDK code generation | `orito-sdkgen` generates each SDK's internal layer; the SDKs avoid a protobuf runtime dependency |
@@ -25,8 +25,8 @@ This repository defines the public Orito API under the package `orito.api`. The 
 ### Package naming
 
 On Connect, the package is part of the wire path (`/<package>.<Service>/<Method>`), so it is
-public API surface. The `orito.api` prefix is reserved for the packages defined here. The SDK-only
-options use `orito.sdk.v1`, because they are code generation metadata, not API.
+public API surface. The `orito.api` prefix is reserved for the packages published here. The
+SDK-only options use `orito.sdk.v1`, because they are code generation metadata, not API.
 
 ### Why `Identity` is the main resource
 

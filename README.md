@@ -10,9 +10,9 @@ messages on the wire, and the constants around them (headers, error codes, retry
 settings). A generator turns it into the internal layer of each SDK. The SDKs' public APIs stay
 hand-written.
 
-**Status:** pre-release. The API is defined here but not served yet, and its production endpoints
-in `contract/contract.yaml` will change before the first SDK release. Until v1.0.0, a minor
-release may contain breaking changes.
+**Status:** pre-release. The API is published here but not served yet, and its production
+endpoints in `contract/contract.yaml` will change before the first SDK release. Until v1.0.0, a
+minor release may contain breaking changes.
 
 `orito-sdkgen -lang go|typescript|python|java` generates, for each SDK, the procedure paths and
 limits, the contract constants, and the wire messages with their decoders (and, where the language
@@ -36,11 +36,13 @@ The `orito.api.*` packages are the public API the SDKs call (`design/public-api.
 prefix is reserved for them: no other package, public or internal, may use it. `orito-sdkgen`
 generates only their services.
 
-The protos under `proto/orito/api/` and `proto/orito/sdk/` are maintained with the Orito server,
-and published to `main` here after each server release that serves them. So this repository
-never describes an API the server doesn't serve yet. A pull request that changes them fails CI;
-to propose a change to the schema, open an issue. Everything else here, such as
-`contract/contract.yaml`, the conformance cases and the generator, is changed by pull request.
+The protos under `proto/orito/api/` and `proto/orito/sdk/` are maintained with the Orito server.
+After each server release, the server pushes them to `main` here, with the golden files in
+`testdata/golden` regenerated from them. The push comes before that release is deployed, so `main`
+can be ahead of the service for a while ([Development](#development) says when to tag a release).
+A pull request that changes them fails CI; to propose a change to the schema, open an issue.
+Everything else here, such as `contract/contract.yaml`, the conformance cases and the generator,
+is changed by pull request.
 
 The protos carry two kinds of server options from
 [`buf.build/cybozu/protobuf`](https://buf.build/cybozu/protobuf): the input validation rules
@@ -80,13 +82,12 @@ You need [`buf`](https://buf.build/docs/installation) and either `uv` or `pipx`.
 ```sh
 make check      # build, lint, format check, contract validation, generator tests
 make breaking   # compare the schema with main (WIRE_JSON rules)
-make format     # rewrite the protos in buf's format
 ```
 
 CI runs the same targets, and also checks every pull request for breaking changes against its
-base branch. A release is a pushed `vX.Y.Z` tag; `release.yml` compares it with the previous tag
-(`scripts/check-release.sh`), fails a breaking change that isn't a breaking version bump, and
-then pushes the schema to the BSR.
+base branch. A release is a pushed `vX.Y.Z` tag, made only once the service serves the protos it
+contains. `release.yml` compares it with the previous tag (`scripts/check-release.sh`), fails a
+breaking change that isn't a breaking version bump, and then pushes the schema to the BSR.
 
 The language checks need `tsc`, `python3` and `ruff`, and `javac`, `java` and a google-java-format
 jar. Each comes from `PATH` or an `ORITO_*` variable, and its check is skipped locally without it.
@@ -94,8 +95,8 @@ Set `ORITO_REQUIRE_TOOLS=1` to make a missing tool fail, as CI does.
 
 ### Changing the schema
 
-The schema itself is published here, not edited here (see [Layout](#layout)). These are the
-rules its changes follow, wherever they are made:
+The schema itself is published here, not edited here (see [Layout](#layout)). Its changes
+follow these rules:
 
 - The public API's names, numbers and comments are ours, not copied from anywhere. Comments
   become the API's reference docs, so write them for the people calling it.
