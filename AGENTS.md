@@ -26,3 +26,11 @@ context, leave it out and ask the maintainer.
 
 Before committing or opening a PR, re-read the diff, the commit message and
 the PR description for anything on the list above.
+
+## Go version
+
+Keep the `go` line in `go.mod` at the version that
+`github.com/cybozu/protobuf` requires. When you update that module, set the
+line to the module's own `go` line. The SDK repositories run `orito-sdkgen`
+and `orito-mock` with `go run`, so a higher version makes them need a newer
+Go than their own code does.
