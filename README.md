@@ -36,15 +36,15 @@ The `orito.api.*` packages are the public API the SDKs call (`design/public-api.
 prefix is reserved for them: no other package, public or internal, may use it. `orito-sdkgen`
 generates only their services.
 
-The protos under `proto/orito/api/` and `proto/orito/sdk/` are maintained with the Orito server.
-After each server release, the server pushes them to `main` here, with the golden files in
-`testdata/golden` regenerated from them. The push comes before that release is deployed, so `main`
-can be ahead of the service for a while ([Development](#development) says when to tag a release).
-A pull request that changes them fails CI; to propose a change to the schema, open an issue.
-Everything else here, such as `contract/contract.yaml`, the conformance cases and the generator,
-is changed by pull request.
+The protos under `proto/orito/api/` and `proto/orito/sdk/` are maintained in the source code of
+the Orito service at `https://api.orito.ai`. Each release of the service pushes them to `main`
+here, with the golden files in `testdata/golden` regenerated from them. The push comes before
+that release is deployed, so `main` can be ahead of the service for a while
+([Development](#development) says when to tag a release). A pull request that changes them fails
+CI; to propose a change to the schema, open an issue. Everything else here, such as
+`contract/contract.yaml`, the conformance cases and the generator, is changed by pull request.
 
-The protos carry two kinds of server options from
+The protos carry two kinds of options that the service uses, from
 [`buf.build/cybozu/protobuf`](https://buf.build/cybozu/protobuf): the input validation rules
 (`cybozu.validate`) and the stability of each element (`cybozu.stability`).
 
