@@ -3,13 +3,13 @@ description: A list split into pages reports its page, size and total, and hasMo
 client: { scopes: [directory.read] }
 steps:
   - call: getIdentities
-    args: { keywords: [Conformance], kinds: [USER], pageSize: 2 }
+    args: { keyword: Conformance, kinds: [USER], pageSize: 2 }
     expect:
       result:
         identities: [{ id: "{{ .users.alice.id }}" }, { id: "{{ .users.bob.id }}" }]
         page: { page: 0, pageSize: 2, totalItems: 3, hasMore: true }
   - call: getIdentities
-    args: { keywords: [Conformance], kinds: [USER], page: 1, pageSize: 2 }
+    args: { keyword: Conformance, kinds: [USER], page: 1, pageSize: 2 }
     expect:
       result:
         identities: [{ id: "{{ .users.carol.id }}" }]

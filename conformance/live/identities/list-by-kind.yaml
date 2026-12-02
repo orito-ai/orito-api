@@ -3,7 +3,7 @@ description: The kinds filter returns only those kinds; users are left out.
 client: { scopes: [directory.read] }
 steps:
   - call: getIdentities
-    args: { keywords: [Conformance], kinds: [BOT, AI_COWORKER] }
+    args: { keyword: Conformance, kinds: [BOT, AI_COWORKER] }
     expect:
       result:
         identities:

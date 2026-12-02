@@ -3,7 +3,7 @@ description: A list of every kind is ordered by display name, then ID, across ki
 client: { scopes: [directory.read] }
 steps:
   - call: getIdentities
-    args: { keywords: [Conformance] }
+    args: { keyword: Conformance }
     expect:
       result:
         identities:

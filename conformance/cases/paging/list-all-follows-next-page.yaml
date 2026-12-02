@@ -3,12 +3,12 @@ description: Listing every match asks for full pages and follows nextPage until 
 clock: 2026-10-06T12:00:00Z
 steps:
   - call: listAllIdentities
-    args: { keywords: [a] }
+    args: { keyword: a }
     expect:
       result: { items: [{ id: u-user-1@tenant-1 }, { id: u-user-2@tenant-1 }, { id: u-user-3@tenant-1 }] }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { keywords: [a], paging: { pageSize: 200 } } }
+    request: { json: { keyword: a, paging: { pageSize: 200 } } }
     respond:
       json:
         identities:
@@ -16,7 +16,7 @@ exchanges:
           - { id: u-user-2@tenant-1, kind: KIND_USER, user: {} }
         paging: { pageSize: 200, nextPage: 1, totalPages: 2, totalItems: "3" }
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { keywords: [a], paging: { page: 1, pageSize: 200 } } }
+    request: { json: { keyword: a, paging: { page: 1, pageSize: 200 } } }
     respond:
       json:
         identities: [{ id: u-user-3@tenant-1, kind: KIND_USER, user: {} }]

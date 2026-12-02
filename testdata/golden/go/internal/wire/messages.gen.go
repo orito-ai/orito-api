@@ -123,9 +123,9 @@ type ListAttributeDefinitionsResponse struct {
 
 // ListGroupsRequest is orito.api.directory.v1.ListGroupsRequest.
 type ListGroupsRequest struct {
+	Keyword  string         `json:"keyword,omitempty"`
 	ParentID *string        `json:"parentId,omitempty"`
 	Paging   *PagingRequest `json:"paging,omitempty"`
-	Keywords []string       `json:"keywords,omitempty"`
 }
 
 // ListGroupsResponse is orito.api.directory.v1.ListGroupsResponse.
@@ -137,9 +137,9 @@ type ListGroupsResponse struct {
 // ListIdentitiesRequest is orito.api.directory.v1.ListIdentitiesRequest.
 type ListIdentitiesRequest struct {
 	Kinds    []string       `json:"kinds,omitempty"`
+	Keyword  string         `json:"keyword,omitempty"`
 	GroupIDs []string       `json:"groupIds,omitempty"`
 	Paging   *PagingRequest `json:"paging,omitempty"`
-	Keywords []string       `json:"keywords,omitempty"`
 }
 
 // ListIdentitiesResponse is orito.api.directory.v1.ListIdentitiesResponse.

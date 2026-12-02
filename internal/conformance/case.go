@@ -117,8 +117,8 @@ var calls = map[string][]string{
 }
 
 var (
-	identityListArgs = []string{"ids", "usernames", "kinds", "groupIds", "keywords", "page", "pageSize"}
-	groupListArgs    = []string{"ids", "codes", "keywords", "parentId", "page", "pageSize"}
+	identityListArgs = []string{"ids", "usernames", "kinds", "groupIds", "keyword", "page", "pageSize"}
+	groupListArgs    = []string{"ids", "codes", "keyword", "parentId", "page", "pageSize"}
 )
 
 // casesDir is where cases live inside the cases file system.

@@ -41,8 +41,8 @@ service DirectoryService {
   // ListIdentities lists identities, filtered and paged, in the order of
   // display name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_KEYWORD,
-  // INVALID_ID for a group ID).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_ID for a
+  // group ID).
   rpc ListIdentities(ListIdentitiesRequest) returns (ListIdentitiesResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -77,8 +77,7 @@ service DirectoryService {
   // ListGroups lists groups, filtered and paged, in the order of display
   // name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_KEYWORD, INVALID_ID for
-  // parent_id).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_ID for parent_id).
   rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -114,20 +113,15 @@ message BatchGetIdentitiesResponse {
 // ListIdentitiesRequest filters and pages the identity list. Every filter
 // that is set must match.
 message ListIdentitiesRequest {
-  reserved 2;
-  reserved "keyword";
-
   // Only these kinds. Empty means every kind. KIND_UNSPECIFIED, or a kind the
   // server doesn't know, is invalid_argument (INVALID_KIND).
   repeated Identity.Kind kinds = 1;
+  // Matches display names and usernames. Empty matches everything.
+  string keyword = 2;
   // Group IDs. A user who belongs directly to any of them matches; bots and
   // AI coworkers belong to no groups. Empty means every group.
   repeated string group_ids = 3;
   orito.api.type.v1.PagingRequest paging = 4;
-  // Every keyword must appear in the display name or the username, ignoring
-  // case. Empty matches everything. More than 20 keywords is
-  // invalid_argument (INVALID_KEYWORD).
-  repeated string keywords = 5;
 }
 
 message ListIdentitiesResponse {
@@ -173,17 +167,12 @@ message LookupGroupResponse {
 // ListGroupsRequest filters and pages the group list. Every filter that is
 // set must match.
 message ListGroupsRequest {
-  reserved 1;
-  reserved "keyword";
-
+  // Matches display names. Empty matches everything.
+  string keyword = 1;
   // Only the direct sub-groups of this group. Absent means groups at every
   // level.
   optional string parent_id = 2;
   orito.api.type.v1.PagingRequest paging = 3;
-  // Every keyword must appear in the display name, ignoring case. Empty
-  // matches everything. More than 20 keywords is invalid_argument
-  // (INVALID_KEYWORD).
-  repeated string keywords = 4;
 }
 
 message ListGroupsResponse {

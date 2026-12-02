@@ -233,9 +233,9 @@ export function decodeListAttributeDefinitionsResponse(d: decode.JSONObject): Li
 
 /** `orito.api.directory.v1.ListGroupsRequest`. */
 export interface ListGroupsRequest {
+  readonly keyword?: string | undefined;
   readonly parentId?: string | undefined;
   readonly paging?: PagingRequest | undefined;
-  readonly keywords?: readonly string[] | undefined;
 }
 
 /** `orito.api.directory.v1.ListGroupsResponse`. */
@@ -254,9 +254,9 @@ export function decodeListGroupsResponse(d: decode.JSONObject): ListGroupsRespon
 /** `orito.api.directory.v1.ListIdentitiesRequest`. */
 export interface ListIdentitiesRequest {
   readonly kinds?: readonly string[] | undefined;
+  readonly keyword?: string | undefined;
   readonly groupIds?: readonly string[] | undefined;
   readonly paging?: PagingRequest | undefined;
-  readonly keywords?: readonly string[] | undefined;
 }
 
 /** `orito.api.directory.v1.ListIdentitiesResponse`. */
