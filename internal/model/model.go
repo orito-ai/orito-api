@@ -21,6 +21,10 @@ import (
 	"google.golang.org/protobuf/types/dynamicpb"
 	"gopkg.in/yaml.v3"
 
+	// Resolver finds cybozu/stability/options.proto and
+	// cybozu/validate/options.proto in protoregistry.GlobalFiles, and only
+	// these packages register them there. Keep both even while no proto
+	// imports one: tests pass without them until a published proto uses it.
 	_ "github.com/cybozu/protobuf/cybozu/stability"
 	_ "github.com/cybozu/protobuf/cybozu/validate"
 )
