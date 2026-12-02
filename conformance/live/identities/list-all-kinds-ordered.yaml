@@ -9,7 +9,7 @@ steps:
         identities:
           - { id: "{{ .users.alice.id }}", kind: USER }
           - { id: "{{ .users.bob.id }}", kind: USER }
-          - { id: "{{ .bot.id }}", kind: BOT }
           - { id: "{{ .users.carol.id }}", kind: USER }
           - { id: "{{ .aiCoworker.id }}", kind: AI_COWORKER }
+          - { id: "{{ .bot.id }}", kind: BOT }
         page: { page: 0, totalItems: 5, hasMore: false }

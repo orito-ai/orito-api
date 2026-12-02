@@ -18,7 +18,7 @@ cases. See [../README.md](../README.md), "Live mode", for how sessions work.
 
 The cases expect a dedicated tenant that holds exactly the data below. Names, codes and values are
 fixed here and must be set up exactly as written; the IDs the server assigns go in `vars.json`.
-Nothing else in the tenant may match the keyword `Conformance`.
+Nothing else in the tenant may match the keyword `Conformance`, in any case.
 
 **Users**
 
@@ -29,7 +29,9 @@ Nothing else in the tenant may match the keyword `Conformance`.
 | `carol` | `conformance.carol` | Conformance Carol | Conformance / Carol | | active | Platform | `B-300` | `Osaka` | `103` |
 | `deleted` | `conformance.deleted` | Conformance Deleted | | | deleted | | | | |
 
-**Bot**: the bot of the `default` profile's client, with the display name `Conformance Bot`.
+**Bot**: the bot of the `default` profile's client. A bot's display name is its client's name, so
+install that client as `conformance-bot`. Client names are lowercase, and lists compare display
+names byte by byte, so the bot comes after the capitalized names in the cases' expected orders.
 
 **AI coworker**: username `conformance.reviewer`, display name `Conformance Reviewer`,
 description `Reviews conformance runs`.
@@ -52,8 +54,9 @@ description `Reviews conformance runs`.
 **Clients**, one per profile:
 
 - `default`: a client installed in the tenant with the `directory.read` scope.
-- `noscope`: another client installed in the same tenant without `directory.read`. Its bot's
-  display name must not contain `Conformance`.
+- `noscope`: another client installed in the same tenant without `directory.read`. Its name,
+  which is its bot's display name, must not contain `conformance`: keywords match regardless of
+  case.
 
 **Another tenant**, with one user whose ID goes in `otherTenant.userId`.
 

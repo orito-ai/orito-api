@@ -5,4 +5,4 @@ steps:
   - call: getIdentity
     args: { id: "{{ .bot.id }}" }
     expect:
-      result: { id: "{{ .bot.id }}", kind: BOT, displayName: Conformance Bot, username: null }
+      result: { id: "{{ .bot.id }}", kind: BOT, displayName: conformance-bot, username: null }
