@@ -84,7 +84,7 @@ of version control.
   members only), sub-groups by parent, page info and following `nextPage`.
 - **Errors**: each with its code, HTTP status and reason from `errors.server_reasons`. That means
   unknown IDs, codes, usernames and attribute values; another tenant's IDs; deleted users; malformed
-  IDs; non-unique attributes; values that don't parse; a keyword of too many words; and a token
+  IDs; non-unique attributes; values that don't parse; too many keywords; and a token
   without the scope.
 
 Some reasons aren't covered here, because an SDK doesn't reliably send the request that would

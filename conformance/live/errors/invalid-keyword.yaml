@@ -1,10 +1,10 @@
 id: errors/invalid-keyword
-description: A keyword of more than 20 words is invalid_argument, with INVALID_KEYWORD, for identities and groups.
+description: More than 20 keywords is invalid_argument, with INVALID_KEYWORD, for identities and groups.
 client: { scopes: [directory.read] }
 steps:
   - call: getIdentities
-    args: { keyword: "a b c d e f g h i j k l m n o p q r s t u" }
+    args: { keywords: [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u] }
     expect: { error: { class: InvalidArgument, code: invalid_argument, httpStatus: 400, serverReasons: [INVALID_KEYWORD] } }
   - call: getGroups
-    args: { keyword: "a b c d e f g h i j k l m n o p q r s t u" }
+    args: { keywords: [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u] }
     expect: { error: { class: InvalidArgument, code: invalid_argument, httpStatus: 400, serverReasons: [INVALID_KEYWORD] } }

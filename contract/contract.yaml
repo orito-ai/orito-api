@@ -255,7 +255,7 @@ errors:
     INVALID_PAGING: invalid_argument
     # A kind filter names KIND_UNSPECIFIED or a kind the server doesn't know.
     INVALID_KIND: invalid_argument
-    # A list's keyword has more than 20 whitespace-separated words.
+    # A list request names more than 20 keywords.
     INVALID_KEYWORD: invalid_argument
     # A lookup by attribute names an attribute whose definition isn't unique.
     ATTRIBUTE_NOT_UNIQUE: invalid_argument

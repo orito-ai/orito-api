@@ -6,5 +6,5 @@ steps:
     args: { id: "{{ .users.deleted.id }}" }
     expect: { error: { class: NotFound, code: not_found, httpStatus: 404, serverReasons: [RESOURCE_NOT_FOUND], retryable: false } }
   - call: getIdentities
-    args: { keyword: Conformance Deleted }
+    args: { keywords: [Conformance, Deleted] }
     expect: { result: { identities: null, page: { totalItems: 0, hasMore: false } } }

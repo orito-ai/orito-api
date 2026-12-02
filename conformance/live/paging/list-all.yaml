@@ -3,11 +3,11 @@ description: Listing every match follows nextPage to the end.
 client: { scopes: [directory.read] }
 steps:
   - call: listAllIdentities
-    args: { keyword: Conformance, kinds: [USER] }
+    args: { keywords: [Conformance], kinds: [USER] }
     expect:
       result:
         items: [{ id: "{{ .users.alice.id }}" }, { id: "{{ .users.bob.id }}" }, { id: "{{ .users.carol.id }}" }]
   - call: listAllGroups
-    args: { keyword: Conformance }
+    args: { keywords: [Conformance] }
     expect:
       result: { items: [{ id: "{{ .groups.parent.id }}" }, { id: "{{ .groups.child.id }}" }] }

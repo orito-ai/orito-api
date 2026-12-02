@@ -3,14 +3,14 @@ description: An unbounded page reports its totals as the server sent them, and h
 clock: 2026-10-06T12:00:00Z
 steps:
   - call: getIdentities
-    args: { keyword: a, pageSize: 2 }
+    args: { keywords: [a], pageSize: 2 }
     expect:
       result:
         identities: [{ id: u-user-1@tenant-1 }, { id: u-user-2@tenant-1 }]
         page: { page: 0, pageSize: 2, totalItems: 2, hasMore: true }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { keyword: a, paging: { pageSize: 2 } } }
+    request: { json: { keywords: [a], paging: { pageSize: 2 } } }
     respond:
       json:
         identities:
