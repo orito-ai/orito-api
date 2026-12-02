@@ -42,6 +42,7 @@ public final class Contract {
   public static final String SERVER_REASON_BATCH_SIZE = "BATCH_SIZE";
   public static final String SERVER_REASON_INVALID_ATTRIBUTE_VALUE = "INVALID_ATTRIBUTE_VALUE";
   public static final String SERVER_REASON_INVALID_ID = "INVALID_ID";
+  public static final String SERVER_REASON_INVALID_KEYWORD = "INVALID_KEYWORD";
   public static final String SERVER_REASON_INVALID_KIND = "INVALID_KIND";
   public static final String SERVER_REASON_INVALID_PAGING = "INVALID_PAGING";
   public static final String SERVER_REASON_MISSING_ARGUMENT = "MISSING_ARGUMENT";
