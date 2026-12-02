@@ -57,7 +57,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: make breaking BREAKING_AGAINST=".git#ref=refs/remotes/origin/${BASE_REF}"
 
-  # Each release of the Orito service pushes the protos to main (see
+  # We push the protos to main after each release of the Orito service (see
   # README.md), so a pull request may not change them.
   published-protos:
     name: published protos
@@ -74,7 +74,7 @@ jobs:
         run: |
           changed=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- proto/orito/api proto/orito/sdk)
           if [ -n "$changed" ]; then
-            echo "::error::These files are published from the Orito service's source code and can't be changed by a pull request. Open an issue instead."
+            echo "::error::We publish these files from the Orito service's source code, so a pull request can't change them. Open an issue instead."
             echo "$changed"
             exit 1
           fi

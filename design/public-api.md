@@ -7,7 +7,7 @@ at `https://api.orito.ai` implements it, and the four SDKs call it.
 
 | Decision | Choice |
 |---|---|
-| Where the API is defined | In the source code of the Orito service. Each release of the service publishes the protos of every `orito.api` package here. This repository is where SDKs and readers get them, and its releases wait until the service serves their protos |
+| Where the API is defined | With the source code of the Orito service. We publish the protos of every `orito.api` package here after each release of the service. This repository is where SDKs and readers get them, and its releases wait until the service serves their protos |
 | Package prefix | `orito.api.<domain>.v1`, e.g. `orito.api.directory.v1` |
 | Directory model | One `DirectoryService`. `Identity` is the main resource, with a `oneof` per kind |
 | SDK code generation | `orito-sdkgen` generates each SDK's internal layer; the SDKs avoid a protobuf runtime dependency |
