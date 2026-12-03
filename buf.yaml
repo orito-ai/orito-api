@@ -11,3 +11,14 @@ breaking:
   use:
     # Only the JSON form is on the wire.
     - WIRE_JSON
+  ignore_only:
+    # ListIdentitiesRequest.keyword (field 2) and ListGroupsRequest.keyword
+    # (field 1), a single string, become `repeated string keywords` on the
+    # same numbers, before any service has served the API. Delete these
+    # entries once a release has the new fields.
+    FIELD_SAME_JSON_NAME:
+      - proto/orito/api/directory/v1/directory_service.proto
+    FIELD_SAME_NAME:
+      - proto/orito/api/directory/v1/directory_service.proto
+    FIELD_WIRE_JSON_COMPATIBLE_CARDINALITY:
+      - proto/orito/api/directory/v1/directory_service.proto
