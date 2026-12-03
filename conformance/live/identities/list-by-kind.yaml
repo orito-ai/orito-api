@@ -7,6 +7,6 @@ steps:
     expect:
       result:
         identities:
-          - { id: "{{ .bot.id }}", kind: BOT }
           - { id: "{{ .aiCoworker.id }}", kind: AI_COWORKER }
+          - { id: "{{ .bot.id }}", kind: BOT }
         page: { totalItems: 2, hasMore: false }
