@@ -10,7 +10,7 @@ steps:
         page: { page: 0, pageSize: 2, totalItems: 2, hasMore: true }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { keyword: a, paging: { pageSize: 2 } } }
+    request: { json: { keywords: [a], paging: { pageSize: 2 } } }
     respond:
       json:
         identities:

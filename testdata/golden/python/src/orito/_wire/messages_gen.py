@@ -274,7 +274,7 @@ def decode_list_attribute_definitions_response(
 class ListGroupsRequest(TypedDict, total=False):
     """``orito.api.directory.v1.ListGroupsRequest``."""
 
-    keyword: str
+    keywords: list[str]
     parentId: str
     paging: PagingRequest
 
@@ -298,7 +298,7 @@ class ListIdentitiesRequest(TypedDict, total=False):
     """``orito.api.directory.v1.ListIdentitiesRequest``."""
 
     kinds: list[str]
-    keyword: str
+    keywords: list[str]
     groupIds: list[str]
     paging: PagingRequest
 
