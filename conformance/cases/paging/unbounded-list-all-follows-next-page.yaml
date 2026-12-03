@@ -8,13 +8,13 @@ steps:
       result: { items: [{ id: u-user-1@tenant-1 }, { id: u-user-2@tenant-1 }] }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { keyword: a, paging: { pageSize: 200 } } }
+    request: { json: { keywords: [a], paging: { pageSize: 200 } } }
     respond:
       json:
         identities: [{ id: u-user-1@tenant-1, kind: KIND_USER, user: {} }]
         paging: { pageSize: 200, nextPage: 1, totalPages: 1, totalItems: "1", unbounded: true }
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { keyword: a, paging: { page: 1, pageSize: 200 } } }
+    request: { json: { keywords: [a], paging: { page: 1, pageSize: 200 } } }
     respond:
       json:
         identities: [{ id: u-user-2@tenant-1, kind: KIND_USER, user: {} }]

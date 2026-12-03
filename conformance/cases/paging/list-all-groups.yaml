@@ -8,7 +8,7 @@ steps:
       result: { items: [{ id: group-1 }] }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListGroups
-    request: { json: { keyword: eng, paging: { pageSize: 200 } } }
+    request: { json: { keywords: [eng], paging: { pageSize: 200 } } }
     respond:
       json:
         groups: [{ id: group-1, displayName: Engineering }]

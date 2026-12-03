@@ -213,11 +213,11 @@ public final class Messages {
 
   /** {@code orito.api.directory.v1.ListGroupsRequest}. */
   public record ListGroupsRequest(
-      String keyword, @Nullable String parentId, @Nullable PagingRequest paging) {}
+      List<String> keywords, @Nullable String parentId, @Nullable PagingRequest paging) {}
 
   public static Map<String, Object> encodeListGroupsRequest(ListGroupsRequest m) {
     Map<String, Object> out = new LinkedHashMap<>();
-    if (!m.keyword().isEmpty()) out.put("keyword", m.keyword());
+    if (!m.keywords().isEmpty()) out.put("keywords", m.keywords());
     put(out, "parentId", m.parentId());
     put(out, "paging", m.paging(), Messages::encodePagingRequest);
     return out;
@@ -234,12 +234,15 @@ public final class Messages {
 
   /** {@code orito.api.directory.v1.ListIdentitiesRequest}. */
   public record ListIdentitiesRequest(
-      List<String> kinds, String keyword, List<String> groupIds, @Nullable PagingRequest paging) {}
+      List<String> kinds,
+      List<String> keywords,
+      List<String> groupIds,
+      @Nullable PagingRequest paging) {}
 
   public static Map<String, Object> encodeListIdentitiesRequest(ListIdentitiesRequest m) {
     Map<String, Object> out = new LinkedHashMap<>();
     if (!m.kinds().isEmpty()) out.put("kinds", m.kinds());
-    if (!m.keyword().isEmpty()) out.put("keyword", m.keyword());
+    if (!m.keywords().isEmpty()) out.put("keywords", m.keywords());
     if (!m.groupIds().isEmpty()) out.put("groupIds", m.groupIds());
     put(out, "paging", m.paging(), Messages::encodePagingRequest);
     return out;
