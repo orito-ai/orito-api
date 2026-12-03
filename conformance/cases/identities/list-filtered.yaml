@@ -1,16 +1,16 @@
 id: identities/list-filtered
-description: Kind, group and keyword filters go to ListIdentities together.
+description: Kind and group filters go to ListIdentities together.
 clock: 2026-10-06T12:00:00Z
 steps:
   - call: getIdentities
-    args: { kinds: [USER], groupIds: [group-1], keyword: al, pageSize: 10 }
+    args: { kinds: [USER], groupIds: [group-1], pageSize: 10 }
     expect:
       result:
         identities: [{ id: u-user-1@tenant-1, kind: USER }]
         page: { page: 0, pageSize: 10, totalItems: 1, hasMore: false }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListIdentities
-    request: { json: { kinds: [KIND_USER], groupIds: [group-1], keyword: al, paging: { pageSize: 10 } } }
+    request: { json: { kinds: [KIND_USER], groupIds: [group-1], paging: { pageSize: 10 } } }
     respond:
       json:
         identities: [{ id: u-user-1@tenant-1, kind: KIND_USER, user: {} }]

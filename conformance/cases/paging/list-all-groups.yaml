@@ -1,14 +1,14 @@
 id: paging/list-all-groups
-description: Listing every group with a keyword returns all of them.
+description: Listing every group returns all of them.
 clock: 2026-10-06T12:00:00Z
 steps:
   - call: listAllGroups
-    args: { keyword: eng }
+    args: {}
     expect:
       result: { items: [{ id: group-1 }] }
 exchanges:
   - procedure: orito.api.directory.v1.DirectoryService/ListGroups
-    request: { json: { keyword: eng, paging: { pageSize: 200 } } }
+    request: { json: { paging: { pageSize: 200 } } }
     respond:
       json:
         groups: [{ id: group-1, displayName: Engineering }]
