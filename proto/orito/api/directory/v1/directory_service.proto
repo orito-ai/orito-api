@@ -4,6 +4,7 @@ syntax = "proto3";
 // bots, AI coworkers and groups of a tenant.
 package orito.api.directory.v1;
 
+import "cybozu/validate/options.proto";
 import "orito/api/directory/v1/attribute.proto";
 import "orito/api/directory/v1/group.proto";
 import "orito/api/directory/v1/identity.proto";
@@ -13,8 +14,9 @@ import "orito/sdk/v1/options.proto";
 // DirectoryService reads a tenant's identities, groups and attribute
 // definitions.
 //
-// Every RPC reads the tenant of the caller's token. An ID or code of another
-// tenant is not found. Errors carry a Connect code and, in the X-Error-Reason
+// Every RPC takes a bot access token with the directory.read scope, and
+// reads the tenant of that token. An ID or code of another tenant is not
+// found. Errors carry a Connect code and, in the X-Error-Reason
 // header, the reasons the contract lists under errors.server_reasons.
 service DirectoryService {
   // GetIdentity returns one identity by ID.
@@ -41,8 +43,8 @@ service DirectoryService {
   // ListIdentities lists identities, filtered and paged, in the order of
   // display name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_ID for a
-  // group ID).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_KIND, INVALID_KEYWORD,
+  // INVALID_ID for a group ID).
   rpc ListIdentities(ListIdentitiesRequest) returns (ListIdentitiesResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -77,7 +79,8 @@ service DirectoryService {
   // ListGroups lists groups, filtered and paged, in the order of display
   // name and then ID.
   //
-  // Errors: invalid_argument (INVALID_PAGING, INVALID_ID for parent_id).
+  // Errors: invalid_argument (INVALID_PAGING, INVALID_KEYWORD, INVALID_ID for
+  // parent_id).
   rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {
     option (orito.sdk.v1.method).scope = "directory.read";
   }
@@ -90,7 +93,9 @@ service DirectoryService {
 }
 
 message GetIdentityRequest {
-  string id = 1;
+  string id = 1 [(cybozu.validate.rules) = {
+    string: {min_length: 1}
+  }];
 }
 
 message GetIdentityResponse {
@@ -100,7 +105,12 @@ message GetIdentityResponse {
 // BatchGetIdentitiesRequest names 1 to max_batch identities. An ID named
 // more than once is returned once.
 message BatchGetIdentitiesRequest {
-  repeated string ids = 1;
+  repeated string ids = 1 [(cybozu.validate.rules) = {
+    repeated: {
+      min_items: 1
+      max_items: 100
+    }
+  }];
 }
 
 // BatchGetIdentitiesResponse returns the identities found, in the order
@@ -115,9 +125,19 @@ message BatchGetIdentitiesResponse {
 message ListIdentitiesRequest {
   // Only these kinds. Empty means every kind. KIND_UNSPECIFIED, or a kind the
   // server doesn't know, is invalid_argument (INVALID_KIND).
-  repeated Identity.Kind kinds = 1;
-  // Matches display names and usernames. Empty matches everything.
-  string keyword = 2;
+  repeated Identity.Kind kinds = 1 [(cybozu.validate.rules) = {
+    enum: {
+      required: true
+      defined_only: true
+    }
+  }];
+  // Every keyword must appear in the display name or the username, ignoring
+  // case. Empty matches everything. More than 20 keywords, or a keyword
+  // longer than 1024 characters, is invalid_argument (INVALID_KEYWORD).
+  repeated string keywords = 2 [(cybozu.validate.rules) = {
+    string: {max_length: 1024}
+    repeated: {max_items: 20}
+  }];
   // Group IDs. A user who belongs directly to any of them matches; bots and
   // AI coworkers belong to no groups. Empty means every group.
   repeated string group_ids = 3;
@@ -133,13 +153,20 @@ message ListIdentitiesResponse {
 message LookupIdentityRequest {
   // UniqueAttribute is a value of an attribute whose definition is unique.
   message UniqueAttribute {
-    string attribute_id = 1;
+    string attribute_id = 1 [(cybozu.validate.rules) = {
+      string: {min_length: 1}
+    }];
     // The value as text: an integer in decimal, a timestamp in RFC 3339.
-    string value = 2;
+    string value = 2 [(cybozu.validate.rules) = {
+      string: {min_length: 1}
+    }];
   }
 
   oneof key {
-    string username = 1;
+    option (cybozu.validate.required) = true;
+    string username = 1 [(cybozu.validate.rules) = {
+      string: {min_length: 1}
+    }];
     UniqueAttribute unique_attribute = 2;
   }
 }
@@ -149,7 +176,9 @@ message LookupIdentityResponse {
 }
 
 message GetGroupRequest {
-  string id = 1;
+  string id = 1 [(cybozu.validate.rules) = {
+    string: {min_length: 1}
+  }];
 }
 
 message GetGroupResponse {
@@ -157,7 +186,9 @@ message GetGroupResponse {
 }
 
 message LookupGroupRequest {
-  string code = 1;
+  string code = 1 [(cybozu.validate.rules) = {
+    string: {min_length: 1}
+  }];
 }
 
 message LookupGroupResponse {
@@ -167,8 +198,13 @@ message LookupGroupResponse {
 // ListGroupsRequest filters and pages the group list. Every filter that is
 // set must match.
 message ListGroupsRequest {
-  // Matches display names. Empty matches everything.
-  string keyword = 1;
+  // Every keyword must appear in the display name, ignoring case. Empty
+  // matches everything. More than 20 keywords, or a keyword longer than 1024
+  // characters, is invalid_argument (INVALID_KEYWORD).
+  repeated string keywords = 1 [(cybozu.validate.rules) = {
+    string: {max_length: 1024}
+    repeated: {max_items: 20}
+  }];
   // Only the direct sub-groups of this group. Absent means groups at every
   // level.
   optional string parent_id = 2;

@@ -3,13 +3,19 @@ syntax = "proto3";
 // Package orito.api.type.v1 holds the types every orito.api domain shares.
 package orito.api.type.v1;
 
+import "cybozu/validate/options.proto";
+
 // PagingRequest selects one page of a list.
 message PagingRequest {
   // Zero-based page index.
-  int32 page = 1;
+  int32 page = 1 [(cybozu.validate.rules) = {
+    int32: {gte: 0}
+  }];
   // Items per page. 0 means the default page size; a larger value than the
   // maximum page size is reduced to it.
-  int32 page_size = 2;
+  int32 page_size = 2 [(cybozu.validate.rules) = {
+    int32: {gte: 0}
+  }];
 }
 
 // PagingResponse describes the page returned.
