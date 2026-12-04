@@ -3,7 +3,9 @@ modules:
   - path: proto
     name: buf.build/orito-ai/orito-api
 deps:
-  - buf.build/cybozu/protobuf
+  # The release that go.mod requires; scripts/check-protobuf-version.sh checks
+  # that they agree.
+  - buf.build/cybozu/protobuf:v0.20261124.0
 lint:
   use:
     - STANDARD

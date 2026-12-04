@@ -12,6 +12,7 @@ JSONSCHEMA := $(shell command -v uvx >/dev/null 2>&1 && echo "uvx -q check-jsons
 check: lint contract test
 
 lint:
+	scripts/check-protobuf-version.sh
 	buf build
 	buf lint
 	buf format --diff --exit-code
