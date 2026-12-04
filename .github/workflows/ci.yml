@@ -18,9 +18,6 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  BUF_VERSION: 1.75.0
-
 jobs:
   lint:
     name: lint
@@ -28,13 +25,28 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: bufbuild/buf-action@85aebf73123b5c15fd5528aaecbf9129cddf7fa7 # v1.6.0
+      # make installs aqua with go install, then buf from aqua.yaml.
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          version: ${{ env.BUF_VERSION }}
-          setup_only: true
+          go-version-file: go.mod
 
       - name: Build, lint and format check
         run: make lint
+
+  aqua-checksums:
+    name: aqua checksums
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+
+      - name: Check that aqua-checksums.json is up to date
+        run: |
+          ./scripts/setup-aqua.sh --update-checksum
+          git diff --exit-code aqua-checksums.json
 
   # Compares the schema with the pull request's base branch. Releases compare
   # with the previous tag in release.yml.
@@ -47,10 +59,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: bufbuild/buf-action@85aebf73123b5c15fd5528aaecbf9129cddf7fa7 # v1.6.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          version: ${{ env.BUF_VERSION }}
-          setup_only: true
+          go-version-file: go.mod
 
       - name: Breaking changes (WIRE_JSON)
         env:
@@ -89,19 +100,12 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # The TypeScript golden output is type-checked with the SDK's tsc.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-
-      - name: Install tsc
-        run: npm install --prefix "$RUNNER_TEMP/tsc" typescript@7.0.2
-
-      # The Python golden output is byte-compiled and checked with the SDK's ruff.
+      # The Python golden output is byte-compiled with the SDK's oldest Python, and
+      # checked with the SDK's ruff from aqua.yaml.
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
 
-      - name: Install python and ruff
-        run: uv venv --python 3.10 "$RUNNER_TEMP/py" && uv pip install --python "$RUNNER_TEMP/py" ruff==0.17.0
+      - name: Install python
+        run: uv venv --python 3.10 "$RUNNER_TEMP/py"
 
       # The Java golden output is compiled at --release 17 and checked with the SDK's
       # google-java-format (same version and checksum as orito-sdk-java's scripts/format.sh).
@@ -119,13 +123,13 @@ jobs:
           curl -fsSL -o "$jar" "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format-$GJF_VERSION-all-deps.jar"
           echo "$GJF_SHA256  $jar" | sha256sum -c -
 
-      # Every tool above is installed, so a missing one is a failure, not a skip.
+      # make test gets Node.js, npm and ruff from aqua.yaml, and installs tsc from
+      # tools/package-lock.json with npm ci.
+      # With those and the tools above, a missing tool is a failure, not a skip.
       - name: Format, vet and test (including golden output)
         env:
           ORITO_REQUIRE_TOOLS: "1"
-          ORITO_TSC: ${{ runner.temp }}/tsc/node_modules/.bin/tsc
           ORITO_PYTHON: ${{ runner.temp }}/py/bin/python
-          ORITO_RUFF: ${{ runner.temp }}/py/bin/ruff
           ORITO_GJF_JAR: ${{ runner.temp }}/google-java-format.jar
         run: make test
 

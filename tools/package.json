@@ -1,0 +1,8 @@
+{
+  "name": "orito-api-tools",
+  "private": true,
+  "description": "npm tools for the golden output checks. package-lock.json pins them with their integrity hashes.",
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aquaproj/aqua/v2.66.1/json-schema/aqua-yaml.json
+# aqua - Declarative CLI Version Manager
+# https://aquaproj.github.io/
+#
+# Install with scripts/setup-aqua.sh. aqua refuses any download whose
+# checksum is not in aqua-checksums.json.
+checksum:
+  enabled: true
+  require_checksum: true
+  supported_envs:
+    - linux
+    - darwin
+registries:
+  - type: standard
+    ref: v4.596.0
+packages:
+  - name: bufbuild/buf@v1.75.0
+  - name: golang/vuln/govulncheck@v1.10.0
+  - name: astral-sh/ruff@0.17.0
+  # npm must come before Node.js, which bundles an older npm: aqua runs the
+  # first package in this file that provides a command.
+  - name: npm/cli@v12.2.3
+  - name: nodejs/node@v24.23.0
