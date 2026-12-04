@@ -78,11 +78,17 @@ go run github.com/orito-ai/orito-api/cmd/orito-mock@vX.Y.Z -live profiles.json -
 
 ## Development
 
-You need [`buf`](https://buf.build/docs/installation) and either `uv` or `pipx`.
+You need Go. [aqua](https://aquaproj.github.io/) manages the other tools: buf, govulncheck, ruff,
+npm and Node.js. `aqua.yaml` pins their versions, and `aqua-checksums.json` holds the checksum of
+every download. `make` installs aqua on first use with `scripts/setup-aqua.sh`, and aqua downloads
+each tool the first time it runs, so you do not need to install any of them yourself. To change a
+tool version, edit `aqua.yaml`, then run `./scripts/setup-aqua.sh --update-checksum` and commit both
+files; CI fails when `aqua-checksums.json` is out of date.
 
 ```sh
-make check      # build, lint, format check, contract validation, generator tests
+make check      # build, lint, format check, tests (JSON Schemas, generator)
 make breaking   # compare the schema with main (WIRE_JSON rules)
+make vulncheck  # known vulnerabilities in the code and its dependencies
 ```
 
 CI runs the same targets, and also checks every pull request for breaking changes against its
@@ -90,9 +96,11 @@ base branch. A release is a pushed `vX.Y.Z` tag, made only once the service serv
 contains. `release.yml` compares it with the previous tag (`scripts/check-release.sh`), fails a
 breaking change that isn't a breaking version bump, and then pushes the schema to the BSR.
 
-The language checks need `tsc`, `python3` and `ruff`, and `javac`, `java` and a google-java-format
-jar. Each comes from `PATH` or an `ORITO_*` variable, and its check is skipped locally without it.
-Set `ORITO_REQUIRE_TOOLS=1` to make a missing tool fail, as CI does.
+The JSON Schema checks run ajv on Node.js, and the language checks need `tsc` and `ruff`, and
+`javac`, `java` and a google-java-format jar. Node.js and ruff come from aqua, and `make test`
+installs ajv and tsc with `npm ci` from `tools/package-lock.json`, which pins them with their
+integrity hashes. Each of the others comes from `PATH` or an `ORITO_*` variable, and its check is
+skipped locally without it. Set `ORITO_REQUIRE_TOOLS=1` to make a missing tool fail, as CI does.
 
 ### Changing the schema
 
@@ -105,6 +113,12 @@ follow these rules:
   `max_batch`.
 - Types more than one `orito.api` domain uses go in `orito.api.type.v1`.
 - Removing or renaming anything on the wire is a breaking change; `make breaking` reports it.
+
+### Dependency updates
+
+On the first day of every month, a workflow opens an issue with the checklist in
+[.github/DEPENDENCY_PASS.md](.github/DEPENDENCY_PASS.md). Work through it: each item runs a
+[Claude Code](https://claude.com/claude-code) skill that opens a pull request.
 
 ## License
 
