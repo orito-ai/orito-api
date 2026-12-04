@@ -114,6 +114,12 @@ follow these rules:
 - Types more than one `orito.api` domain uses go in `orito.api.type.v1`.
 - Removing or renaming anything on the wire is a breaking change; `make breaking` reports it.
 
+### Dependency updates
+
+On the first day of every month, a workflow opens an issue with the checklist in
+[.github/DEPENDENCY_PASS.md](.github/DEPENDENCY_PASS.md). Work through it: each item runs a
+[Claude Code](https://claude.com/claude-code) skill that opens a pull request.
+
 ## License
 
 [Apache License 2.0](LICENSE)
