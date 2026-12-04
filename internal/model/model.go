@@ -15,11 +15,11 @@ import (
 
 	"github.com/bufbuild/protocompile"
 	"github.com/bufbuild/protocompile/linker"
+	"go.yaml.in/yaml/v3"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/dynamicpb"
-	"gopkg.in/yaml.v3"
 
 	// Resolver finds cybozu/stability/options.proto and
 	// cybozu/validate/options.proto in protoregistry.GlobalFiles, and only

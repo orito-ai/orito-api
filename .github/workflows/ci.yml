@@ -100,13 +100,6 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # The Python golden output is byte-compiled with the SDK's oldest Python, and
-      # checked with the SDK's ruff from aqua.yaml.
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-
-      - name: Install python
-        run: uv venv --python 3.10 "$RUNNER_TEMP/py"
-
       # The Java golden output is compiled at --release 17 and checked with the SDK's
       # google-java-format (same version and checksum as orito-sdk-java's scripts/format.sh).
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -123,22 +116,13 @@ jobs:
           curl -fsSL -o "$jar" "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format-$GJF_VERSION-all-deps.jar"
           echo "$GJF_SHA256  $jar" | sha256sum -c -
 
-      # make test gets Node.js, npm and ruff from aqua.yaml, and installs tsc from
-      # tools/package-lock.json with npm ci.
+      # make test gets Node.js, npm and ruff from aqua.yaml, and installs ajv and tsc
+      # from tools/package-lock.json with npm ci.
+      # ruff checks the Python golden output with the SDK's settings, and that it
+      # compiles on Python 3.10.
       # With those and the tools above, a missing tool is a failure, not a skip.
       - name: Format, vet and test (including golden output)
         env:
           ORITO_REQUIRE_TOOLS: "1"
-          ORITO_PYTHON: ${{ runner.temp }}/py/bin/python
           ORITO_GJF_JAR: ${{ runner.temp }}/google-java-format.jar
         run: make test
-
-  contract:
-    name: contract
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # pipx is preinstalled on the runner; the Makefile pins the validator.
-      - name: Validate contract.yaml and the conformance cases
-        run: make contract

@@ -1,5 +1,5 @@
-// Package testtool finds the external tools the emitters' tests run (tsc,
-// python, ruff, javac, java, the google-java-format jar).
+// Package testtool finds the external tools the tests run (node and the npm
+// packages in tools/, tsc, ruff, javac, java, the google-java-format jar).
 //
 // Locally a missing tool skips its test. In CI, ORITO_REQUIRE_TOOLS=1 turns
 // that skip into a failure, so a broken install can't pass as a green run.
@@ -29,13 +29,20 @@ func Find(t *testing.T, env, name string) string {
 			return p
 		}
 	}
-	missing := "set " + env
+	missing := "set " + env + " to run"
 	if name != "" {
 		missing = name + " not on PATH; " + missing
 	}
-	if os.Getenv(RequireEnv) != "" {
-		t.Fatalf("%s (%s is set, so this is required)", missing, RequireEnv)
-	}
-	t.Skip(missing + " to run")
+	Missing(t, missing)
 	return ""
+}
+
+// Missing skips the test for a tool it cannot find, with a message that says
+// how to provide it, or fails the test when RequireEnv is set.
+func Missing(t *testing.T, msg string) {
+	t.Helper()
+	if os.Getenv(RequireEnv) != "" {
+		t.Fatalf("%s (%s is set, so this is required)", msg, RequireEnv)
+	}
+	t.Skip(msg)
 }
