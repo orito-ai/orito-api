@@ -1,0 +1,13 @@
+id: userinfo/missing-sub
+description: A token without a sub claim is UserInfoInvalid.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { iat: -1m, exp: +5m }
+    expect:
+      error: { class: UserInfoInvalid }
+exchanges:
+  - jwks: {}
