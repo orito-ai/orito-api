@@ -9,6 +9,10 @@ set -euo pipefail
 tag=${1:?usage: check-release.sh <tag>}
 cd "$(dirname "$0")/.."
 
+# buf comes from aqua.yaml.
+scripts/setup-aqua.sh
+PATH="$(scripts/setup-aqua.sh --path):$PATH"
+
 if ! prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$tag^" 2>/dev/null); then
   echo "$tag is the first release; nothing to compare with"
   exit 0

@@ -89,11 +89,20 @@ func run(t *testing.T, dir, name string, args ...string) {
 	}
 }
 
-// TestCompiles byte-compiles the output with python3 from ORITO_PYTHON or PATH.
+// TestCompiles checks that the output compiles on Python 3.10, the oldest
+// Python the SDK supports, with ruff from ORITO_RUFF or PATH instead of a
+// Python. Whatever rules are selected, ruff reports invalid syntax, and syntax
+// newer than its target-version. The selected rules add the errors Python finds
+// only when it compiles: F7 (break, continue, return and yield outside their
+// blocks), F404 (a late __future__ import), F406 (import * below the module
+// level), F622 (two starred targets), PLE0115 and PLE0117 (a nonlocal name that
+// is also global, or has no binding), PLE0118 (a name used before its global
+// declaration) and PLE1142 (await outside an async function). ruff has no rule
+// for a return with a value in an async generator.
 func TestCompiles(t *testing.T) {
-	python := testtool.Find(t, "ORITO_PYTHON", "python3")
+	ruff := testtool.Find(t, "ORITO_RUFF", "ruff")
 	dir := writeOutput(t)
-	run(t, dir, python, "-m", "compileall", "-q", "src")
+	run(t, dir, ruff, "check", "--select", "F7,F404,F406,F622,PLE0115,PLE0117,PLE0118,PLE1142", "src")
 }
 
 // TestRuff checks the output is already formatted and lint-clean, with ruff
