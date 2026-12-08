@@ -220,15 +220,11 @@ _SDK_CODE_FOR_WIRE_CODE: Final[Mapping[str, str]] = MappingProxyType(
 )
 _WIRE_CODE_FOR_HTTP_STATUS: Final[Mapping[int, str]] = MappingProxyType(
     {
-        400: WIRE_CODE_INVALID_ARGUMENT,
+        400: WIRE_CODE_INTERNAL,
         401: WIRE_CODE_UNAUTHENTICATED,
         403: WIRE_CODE_PERMISSION_DENIED,
-        404: WIRE_CODE_NOT_FOUND,
-        408: WIRE_CODE_DEADLINE_EXCEEDED,
-        409: WIRE_CODE_ABORTED,
-        429: WIRE_CODE_RESOURCE_EXHAUSTED,
-        500: WIRE_CODE_INTERNAL,
-        501: WIRE_CODE_UNIMPLEMENTED,
+        404: WIRE_CODE_UNIMPLEMENTED,
+        429: WIRE_CODE_UNAVAILABLE,
         502: WIRE_CODE_UNAVAILABLE,
         503: WIRE_CODE_UNAVAILABLE,
         504: WIRE_CODE_UNAVAILABLE,
@@ -258,8 +254,7 @@ def sdk_code_for_wire_code(wire_code: str) -> str:
 
 
 def wire_code_for_http_status(status: int) -> str:
-    """The wire code for a response with no usable error body: a proxy 502, a
-    truncated response."""
-    if status in _WIRE_CODE_FOR_HTTP_STATUS:
-        return _WIRE_CODE_FOR_HTTP_STATUS[status]
-    return WIRE_CODE_UNAVAILABLE if status >= 500 else WIRE_CODE_UNKNOWN
+    """The wire code for an error response with no Connect error code, such as
+    a proxy's 502 or a gateway's bare 404, by the Connect protocol's
+    HTTP-to-code table."""
+    return _WIRE_CODE_FOR_HTTP_STATUS.get(status, WIRE_CODE_UNKNOWN)

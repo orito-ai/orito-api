@@ -505,7 +505,6 @@
         "wire_to_sdk",
         "wire_to_sdk_other",
         "http_status_to_wire",
-        "http_status_other_5xx",
         "http_status_other",
         "sdk_reasons",
         "server_reasons"
@@ -537,9 +536,6 @@
           "additionalProperties": {
             "$ref": "#/$defs/code"
           }
-        },
-        "http_status_other_5xx": {
-          "$ref": "#/$defs/code"
         },
         "http_status_other": {
           "$ref": "#/$defs/code"

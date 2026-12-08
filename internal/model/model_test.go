@@ -79,7 +79,7 @@ func TestLoadRejects(t *testing.T) {
 		{"missing contract key", contract, "  max_attempts: 3\n", "", "retry.max_attempts"},
 		{"retryable code not a wire code", contract, "retryable_codes: [unavailable,", "retryable_codes: [unavailabel,", "unavailabel"},
 		{"mapping to an unknown SDK code", contract, "resource_exhausted: rate_limited", "resource_exhausted: rate_limit", "rate_limit"},
-		{"bad HTTP status", contract, `"409": aborted`, `"4O9": aborted`, "4O9"},
+		{"bad HTTP status", contract, `"404": unimplemented`, `"4O4": unimplemented`, "4O4"},
 		{"jitter not implemented", contract, "jitter: full", "jitter: equal", "jitter"},
 		{"RPC without scope", service, `option (orito.sdk.v1.method).scope = "directory.read";`, "", "GetIdentity: missing"},
 		{"proto syntax error", identity, "message BotDetails {}", "message BotDetails {", "identity.proto"},

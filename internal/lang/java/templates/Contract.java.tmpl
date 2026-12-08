@@ -185,13 +185,16 @@ public final class Contract {
     };
   }
 
-  /** The wire code for a response with no usable error body: a proxy 502, a truncated one. */
+  /**
+   * The wire code for an error response with no Connect error code, such as a proxy's 502 or a
+   * gateway's bare 404, by the Connect protocol's HTTP-to-code table.
+   */
   public static String wireCodeForHttpStatus(int status) {
     return switch (status) {
 {{- range byStatus .Errors.HTTPStatusToWire}}
       case {{.Status}} -> WIRE_CODE_{{upper .Value}};
 {{- end}}
-{{arrow 6 "default" (printf "status >= 500 ? WIRE_CODE_%s : WIRE_CODE_%s" (upper .Errors.HTTPStatusOther5xx) (upper .Errors.HTTPStatusOther))}}
+{{arrow 6 "default" (printf "WIRE_CODE_%s" (upper .Errors.HTTPStatusOther))}}
     };
   }
 {{- end}}

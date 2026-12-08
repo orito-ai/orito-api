@@ -282,36 +282,26 @@ func SDKCodeForWireCode(wireCode string) string {
 	return SDKCodeUnknown
 }
 
-// WireCodeForHTTPStatus returns the wire code for a response with no usable
-// error body: a proxy 502, a truncated response.
+// WireCodeForHTTPStatus returns the wire code for an error response with no
+// Connect error code, such as a proxy's 502 or a gateway's bare 404, by the
+// Connect protocol's HTTP-to-code table.
 func WireCodeForHTTPStatus(status int) string {
 	switch status {
 	case 400:
-		return WireCodeInvalidArgument
+		return WireCodeInternal
 	case 401:
 		return WireCodeUnauthenticated
 	case 403:
 		return WireCodePermissionDenied
 	case 404:
-		return WireCodeNotFound
-	case 408:
-		return WireCodeDeadlineExceeded
-	case 409:
-		return WireCodeAborted
-	case 429:
-		return WireCodeResourceExhausted
-	case 500:
-		return WireCodeInternal
-	case 501:
 		return WireCodeUnimplemented
+	case 429:
+		return WireCodeUnavailable
 	case 502:
 		return WireCodeUnavailable
 	case 503:
 		return WireCodeUnavailable
 	case 504:
-		return WireCodeUnavailable
-	}
-	if status >= 500 {
 		return WireCodeUnavailable
 	}
 	return WireCodeUnknown

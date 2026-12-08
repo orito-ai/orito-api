@@ -238,17 +238,15 @@ func SDKCodeForWireCode(wireCode string) string {
 	return SDKCode{{camel .Errors.WireToSDKOther}}
 }
 
-// WireCodeForHTTPStatus returns the wire code for a response with no usable
-// error body: a proxy 502, a truncated response.
+// WireCodeForHTTPStatus returns the wire code for an error response with no
+// Connect error code, such as a proxy's 502 or a gateway's bare 404, by the
+// Connect protocol's HTTP-to-code table.
 func WireCodeForHTTPStatus(status int) string {
 	switch status {
 {{- range byStatus .Errors.HTTPStatusToWire}}
 	case {{.Status}}:
 		return WireCode{{camel .Value}}
 {{- end}}
-	}
-	if status >= 500 {
-		return WireCode{{camel .Errors.HTTPStatusOther5xx}}
 	}
 	return WireCode{{camel .Errors.HTTPStatusOther}}
 }
