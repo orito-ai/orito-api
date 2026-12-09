@@ -255,27 +255,22 @@ export function sdkCodeForWireCode(wireCode: string): SdkCode {
   }
 }
 
-/** The wire code for a response with no usable error body: a proxy 502, a truncated response. */
+/**
+ * The wire code for an error response with no Connect error code, such as a proxy's 502 or a
+ * gateway's bare 404, by the Connect protocol's HTTP-to-code table.
+ */
 export function wireCodeForHttpStatus(status: number): WireCode {
   switch (status) {
     case 400:
-      return WIRE_CODE.INVALID_ARGUMENT;
+      return WIRE_CODE.INTERNAL;
     case 401:
       return WIRE_CODE.UNAUTHENTICATED;
     case 403:
       return WIRE_CODE.PERMISSION_DENIED;
     case 404:
-      return WIRE_CODE.NOT_FOUND;
-    case 408:
-      return WIRE_CODE.DEADLINE_EXCEEDED;
-    case 409:
-      return WIRE_CODE.ABORTED;
-    case 429:
-      return WIRE_CODE.RESOURCE_EXHAUSTED;
-    case 500:
-      return WIRE_CODE.INTERNAL;
-    case 501:
       return WIRE_CODE.UNIMPLEMENTED;
+    case 429:
+      return WIRE_CODE.UNAVAILABLE;
     case 502:
       return WIRE_CODE.UNAVAILABLE;
     case 503:
@@ -283,6 +278,6 @@ export function wireCodeForHttpStatus(status: number): WireCode {
     case 504:
       return WIRE_CODE.UNAVAILABLE;
     default:
-      return status >= 500 ? WIRE_CODE.UNAVAILABLE : WIRE_CODE.UNKNOWN;
+      return WIRE_CODE.UNKNOWN;
   }
 }

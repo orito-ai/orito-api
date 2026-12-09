@@ -218,22 +218,21 @@ public final class Contract {
     };
   }
 
-  /** The wire code for a response with no usable error body: a proxy 502, a truncated one. */
+  /**
+   * The wire code for an error response with no Connect error code, such as a proxy's 502 or a
+   * gateway's bare 404, by the Connect protocol's HTTP-to-code table.
+   */
   public static String wireCodeForHttpStatus(int status) {
     return switch (status) {
-      case 400 -> WIRE_CODE_INVALID_ARGUMENT;
+      case 400 -> WIRE_CODE_INTERNAL;
       case 401 -> WIRE_CODE_UNAUTHENTICATED;
       case 403 -> WIRE_CODE_PERMISSION_DENIED;
-      case 404 -> WIRE_CODE_NOT_FOUND;
-      case 408 -> WIRE_CODE_DEADLINE_EXCEEDED;
-      case 409 -> WIRE_CODE_ABORTED;
-      case 429 -> WIRE_CODE_RESOURCE_EXHAUSTED;
-      case 500 -> WIRE_CODE_INTERNAL;
-      case 501 -> WIRE_CODE_UNIMPLEMENTED;
+      case 404 -> WIRE_CODE_UNIMPLEMENTED;
+      case 429 -> WIRE_CODE_UNAVAILABLE;
       case 502 -> WIRE_CODE_UNAVAILABLE;
       case 503 -> WIRE_CODE_UNAVAILABLE;
       case 504 -> WIRE_CODE_UNAVAILABLE;
-      default -> status >= 500 ? WIRE_CODE_UNAVAILABLE : WIRE_CODE_UNKNOWN;
+      default -> WIRE_CODE_UNKNOWN;
     };
   }
 }

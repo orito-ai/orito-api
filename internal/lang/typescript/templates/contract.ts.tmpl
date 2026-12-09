@@ -214,7 +214,10 @@ export function sdkCodeForWireCode(wireCode: string): SdkCode {
   }
 }
 
-/** The wire code for a response with no usable error body: a proxy 502, a truncated response. */
+/**
+ * The wire code for an error response with no Connect error code, such as a proxy's 502 or a
+ * gateway's bare 404, by the Connect protocol's HTTP-to-code table.
+ */
 export function wireCodeForHttpStatus(status: number): WireCode {
   switch (status) {
 {{- range byStatus .Errors.HTTPStatusToWire}}
@@ -222,7 +225,7 @@ export function wireCodeForHttpStatus(status: number): WireCode {
       return WIRE_CODE.{{upper .Value}};
 {{- end}}
     default:
-      return status >= 500 ? WIRE_CODE.{{upper .Errors.HTTPStatusOther5xx}} : WIRE_CODE.{{upper .Errors.HTTPStatusOther}};
+      return WIRE_CODE.{{upper .Errors.HTTPStatusOther}};
   }
 }
 {{- end}}

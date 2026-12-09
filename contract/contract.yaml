@@ -222,22 +222,22 @@ errors:
     internal: internal
     data_loss: internal
   wire_to_sdk_other: unknown
-  # The wire code for a response with no usable error body (a proxy 502, a
-  # truncated response), by HTTP status.
+  # The wire code for an error response with no Connect error code (a proxy
+  # 502, a gateway's bare 404), by HTTP status. It is the Connect protocol's
+  # own table (https://connectrpc.com/docs/protocol/#http-to-error-code),
+  # which Connect libraries apply themselves. The server always sends a
+  # Connect error body, so a response without one came from something in
+  # between: a bare 404 means no such route (unimplemented), not no such
+  # resource.
   http_status_to_wire:
-    "400": invalid_argument
+    "400": internal
     "401": unauthenticated
     "403": permission_denied
-    "404": not_found
-    "408": deadline_exceeded
-    "409": aborted
-    "429": resource_exhausted
-    "500": internal
-    "501": unimplemented
+    "404": unimplemented
+    "429": unavailable
     "502": unavailable
     "503": unavailable
     "504": unavailable
-  http_status_other_5xx: unavailable
   http_status_other: unknown
   # Reasons the SDKs raise themselves.
   sdk_reasons: {}

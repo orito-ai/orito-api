@@ -167,13 +167,12 @@ type Directory struct {
 }
 
 type Errors struct {
-	WireCodes          []string          `yaml:"wire_codes"`
-	SDKCodes           []string          `yaml:"sdk_codes"`
-	WireToSDK          map[string]string `yaml:"wire_to_sdk"`
-	WireToSDKOther     string            `yaml:"wire_to_sdk_other"`
-	HTTPStatusToWire   map[string]string `yaml:"http_status_to_wire"`
-	HTTPStatusOther5xx string            `yaml:"http_status_other_5xx"`
-	HTTPStatusOther    string            `yaml:"http_status_other"`
+	WireCodes        []string          `yaml:"wire_codes"`
+	SDKCodes         []string          `yaml:"sdk_codes"`
+	WireToSDK        map[string]string `yaml:"wire_to_sdk"`
+	WireToSDKOther   string            `yaml:"wire_to_sdk_other"`
+	HTTPStatusToWire map[string]string `yaml:"http_status_to_wire"`
+	HTTPStatusOther  string            `yaml:"http_status_other"`
 	// Empty while the SDKs raise no reason of their own.
 	SDKReasons map[string]string `yaml:"sdk_reasons" contract:"may_be_empty"`
 	// The reasons the server may send, each with the wire code it comes with.
@@ -241,7 +240,6 @@ func (c *Contract) validate() error {
 		{"errors.wire_to_sdk values", values(c.Errors.WireToSDK), sdk, "sdk_codes"},
 		{"errors.wire_to_sdk_other", []string{c.Errors.WireToSDKOther}, sdk, "sdk_codes"},
 		{"errors.http_status_to_wire", values(c.Errors.HTTPStatusToWire), wire, "wire_codes"},
-		{"errors.http_status_other_5xx", []string{c.Errors.HTTPStatusOther5xx}, wire, "wire_codes"},
 		{"errors.http_status_other", []string{c.Errors.HTTPStatusOther}, wire, "wire_codes"},
 		{"errors.server_reasons", values(c.Errors.ServerReasons), wire, "wire_codes"},
 		{"token.oauth_errors", values(c.Token.OAuthErrors), wire, "wire_codes"},
