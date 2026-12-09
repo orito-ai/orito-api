@@ -161,7 +161,13 @@ env:
 
 subjects:
   # A subject is <prefix><id>, optionally followed by @<tenant>. The tenant
-  # starts after the last separator.
+  # starts after the last separator, so <id> may itself contain one.
+  #
+  # The sub claim of a requesting-user payload must name a tenant, and it must
+  # equal the client's tenant exactly: byte for byte, with no case folding or
+  # other normalization. One client ID can be installed in several tenants, so
+  # the audience alone doesn't pin the tenant. A missing or empty sub, a
+  # subject with no separator, and an empty tenant are all UserInfoInvalid.
   tenant_separator: "@"
   prefixes:
     user: u-

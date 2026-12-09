@@ -1,0 +1,15 @@
+id: userinfo/other-tenant
+description: >-
+  A subject of another tenant is UserInfoInvalid, even though the audience
+  matches: one client ID can be installed in several tenants.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: u-user-1@tenant-2, iat: -1m, exp: +5m }
+    expect:
+      error: { class: UserInfoInvalid }
+exchanges:
+  - jwks: {}

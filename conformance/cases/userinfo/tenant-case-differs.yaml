@@ -1,0 +1,15 @@
+id: userinfo/tenant-case-differs
+description: >-
+  Tenant IDs are compared exactly (see subjects in the contract), so a
+  subject's tenant in another case is UserInfoInvalid.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: u-user-1@TENANT-1, iat: -1m, exp: +5m }
+    expect:
+      error: { class: UserInfoInvalid }
+exchanges:
+  - jwks: {}

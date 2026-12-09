@@ -1,0 +1,14 @@
+id: userinfo/empty-sub
+description: >-
+  An empty sub claim is UserInfoInvalid, the same as a missing one.
+clock: 2026-10-06T12:00:00Z
+steps:
+  - call: verifyUserInfoToken
+    args:
+      token:
+        sign:
+          claims: { sub: "", iat: -1m, exp: +5m }
+    expect:
+      error: { class: UserInfoInvalid }
+exchanges:
+  - jwks: {}
