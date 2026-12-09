@@ -8,7 +8,8 @@ export PATH := $(AQUA_PATH):$(PATH)
 # Tests run tools in temporary directories, where aqua would not find aqua.yaml.
 export AQUA_GLOBAL_CONFIG := $(CURDIR)/aqua.yaml$(if $(AQUA_GLOBAL_CONFIG),:$(AQUA_GLOBAL_CONFIG))
 
-# What `make breaking` compares against. CI sets it to the pull request's base.
+# What `make breaking` compares against. CI sets it to the pull request's base,
+# or in the merge queue to the merge group's base commit.
 BREAKING_AGAINST ?= .git\#branch=main
 
 # tools/package-lock.json pins ajv, which checks the JSON Schemas, and tsc, which

@@ -9,6 +9,10 @@ on:
   # replace an earlier failure with a skipped, passing check.
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # main merges through a merge queue, which tests each entry on the commit it
+  # would merge and waits for the required checks there. Without this
+  # trigger, no run reports them and the entry times out.
+  merge_group:
 
 permissions:
   contents: read
@@ -48,11 +52,12 @@ jobs:
           ./scripts/setup-aqua.sh --update-checksum
           git diff --exit-code aqua-checksums.json
 
-  # Compares the schema with the pull request's base branch. Releases compare
-  # with the previous tag in release.yml.
+  # Compares the schema with the pull request's base branch, or in the merge
+  # queue with the merge group's base commit on main. Releases compare with
+  # the previous tag in release.yml.
   breaking:
     name: breaking
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,14 +70,15 @@ jobs:
 
       - name: Breaking changes (WIRE_JSON)
         env:
-          BASE_REF: ${{ github.base_ref }}
-        run: make breaking BREAKING_AGAINST=".git#ref=refs/remotes/origin/${BASE_REF}"
+          BASE: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha || format('refs/remotes/origin/{0}', github.base_ref) }}
+        run: make breaking BREAKING_AGAINST=".git#ref=${BASE}"
 
   # We push the protos to main after each release of the Orito service (see
-  # README.md), so a pull request may not change them.
+  # README.md), so a pull request may not change them. The merge queue requires
+  # this check, so it runs there too, against the merge group's base commit.
   published-protos:
     name: published protos
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,9 +87,9 @@ jobs:
 
       - name: Reject changes to the published protos
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha || format('refs/remotes/origin/{0}', github.base_ref) }}
         run: |
-          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- proto/orito/api proto/orito/sdk)
+          changed=$(git diff --name-only "${BASE}...HEAD" -- proto/orito/api proto/orito/sdk)
           if [ -n "$changed" ]; then
             echo "::error::We publish these files from the Orito service's source code, so a pull request can't change them. Open an issue instead."
             echo "$changed"
