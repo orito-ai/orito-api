@@ -52,8 +52,8 @@ public final class Contract {
   public static final String SERVER_REASON_TENANT_SUSPENDED = "TENANT_SUSPENDED";
 
   // Production endpoints. Each is the default of a client option.
-  public static final String PRODUCTION_BASE_URL = "https://api.orito.ai";
-  public static final String PRODUCTION_TOKEN_URL = "https://auth.orito.ai/api/oauth2/token";
+  public static final String PRODUCTION_BASE_URL = "https://app.orito-api.com";
+  public static final String PRODUCTION_TOKEN_URL = "https://auth.orito-api.com/api/oauth2/token";
   public static final String PRODUCTION_USERINFO_ISSUER = "https://portal.orito.ai/agent/userinfo";
   // Appended to the userinfo issuer's origin.
   public static final String USERINFO_JWKS_PATH = "/.well-known/agent/userinfo/jwks.json";

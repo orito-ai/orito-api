@@ -9,8 +9,8 @@ import "time"
 
 // Production endpoints. Each is the default of a client option.
 const (
-	ProductionBaseURL        = "https://api.orito.ai"
-	ProductionTokenURL       = "https://auth.orito.ai/api/oauth2/token"
+	ProductionBaseURL        = "https://app.orito-api.com"
+	ProductionTokenURL       = "https://auth.orito-api.com/api/oauth2/token"
 	ProductionUserInfoIssuer = "https://portal.orito.ai/agent/userinfo"
 	// UserInfoJWKSPath is appended to the userinfo issuer's origin.
 	UserInfoJWKSPath = "/.well-known/agent/userinfo/jwks.json"

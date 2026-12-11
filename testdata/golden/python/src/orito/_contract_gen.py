@@ -55,8 +55,8 @@ SERVER_REASON_TENANT_SUSPENDED: Final = "TENANT_SUSPENDED"
 
 
 # Production endpoints. Each is the default of a client option.
-PRODUCTION_BASE_URL: Final = "https://api.orito.ai"
-PRODUCTION_TOKEN_URL: Final = "https://auth.orito.ai/api/oauth2/token"
+PRODUCTION_BASE_URL: Final = "https://app.orito-api.com"
+PRODUCTION_TOKEN_URL: Final = "https://auth.orito-api.com/api/oauth2/token"
 PRODUCTION_USERINFO_ISSUER: Final = "https://portal.orito.ai/agent/userinfo"
 # Appended to the userinfo issuer's origin.
 USERINFO_JWKS_PATH: Final = "/.well-known/agent/userinfo/jwks.json"

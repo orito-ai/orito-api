@@ -43,7 +43,7 @@ func TestJSONSchemasReject(t *testing.T) {
 		name, schema, file, old, new, want string
 	}{
 		{"no-break space in a URL", "contract/contract.schema.json", "contract/contract.yaml",
-			"base_url: https://api.orito.ai", "base_url: https://api.or\u00a0ito.ai", "/endpoints/production/base_url must match pattern"},
+			"base_url: https://app.orito-api.com", "base_url: https://app.or\u00a0ito-api.com", "/endpoints/production/base_url must match pattern"},
 		{"vertical tab in a path", "contract/contract.schema.json", "contract/contract.yaml",
 			"userinfo_jwks_path: /.well-known/agent/userinfo/jwks.json",
 			`userinfo_jwks_path: "/.well-known/agent/user\vinfo/jwks.json"`, // a YAML escape

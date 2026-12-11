@@ -1,7 +1,7 @@
 # Design: the public Orito API
 
 This repository publishes the public Orito API, under the package `orito.api`. The Orito service
-at `https://api.orito.ai` implements it, and the four SDKs call it.
+at `https://app.orito-api.com` implements it, and the four SDKs call it.
 
 ## Decisions
 

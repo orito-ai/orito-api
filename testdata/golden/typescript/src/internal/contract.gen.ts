@@ -6,8 +6,8 @@
  */
 
 /* Production endpoints. Each is the default of a client option. */
-export const PRODUCTION_BASE_URL = "https://api.orito.ai";
-export const PRODUCTION_TOKEN_URL = "https://auth.orito.ai/api/oauth2/token";
+export const PRODUCTION_BASE_URL = "https://app.orito-api.com";
+export const PRODUCTION_TOKEN_URL = "https://auth.orito-api.com/api/oauth2/token";
 export const PRODUCTION_USERINFO_ISSUER = "https://portal.orito.ai/agent/userinfo";
 /** Appended to the userinfo issuer's origin. */
 export const USERINFO_JWKS_PATH = "/.well-known/agent/userinfo/jwks.json";
