@@ -3,7 +3,7 @@ description: An empty string is not an int64, so a response carrying one is malf
 clock: 2026-10-06T12:00:00Z
 steps:
   - call: getIdentities
-    args: { keyword: a }
+    args: { keywords: [a] }
     expect:
       error: { class: Internal, code: internal }
 exchanges:
