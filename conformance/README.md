@@ -49,9 +49,9 @@ report.
 | Call | Args | Procedures |
 |---|---|---|
 | `getIdentity` | `id`, or `username`, or `attribute` and `value` | `GetIdentity` for `id`; `LookupIdentity` otherwise |
-| `getIdentities`, `listAllIdentities` | `ids`, `usernames`, `kinds`, `groupIds`, `keyword`, `page`, `pageSize` | `BatchGetIdentities` for `ids`; one `LookupIdentity` per username; `ListIdentities` for the filters |
+| `getIdentities`, `listAllIdentities` | `ids`, `usernames`, `kinds`, `groupIds`, `keywords`, `page`, `pageSize` | `BatchGetIdentities` for `ids`; one `LookupIdentity` per username; `ListIdentities` for the filters |
 | `getGroup` | `id` or `code` | `GetGroup` for `id`; `LookupGroup` for `code` |
-| `getGroups`, `listAllGroups` | `ids`, `codes`, `keyword`, `parentId`, `page`, `pageSize` | One `GetGroup` per ID; one `LookupGroup` per code; `ListGroups` for the filters |
+| `getGroups`, `listAllGroups` | `ids`, `codes`, `keywords`, `parentId`, `page`, `pageSize` | One `GetGroup` per ID; one `LookupGroup` per code; `ListGroups` for the filters |
 | `verifyUserInfo` | `meta` (the MCP request `_meta` object) | |
 | `verifyUserInfoToken` | `token` | |
 

@@ -3,7 +3,7 @@ description: Groups at every level are listed by display name, then ID.
 client: { scopes: [directory.read] }
 steps:
   - call: getGroups
-    args: { keyword: Conformance }
+    args: { keywords: [Conformance] }
     expect:
       result:
         groups: [{ id: "{{ .groups.parent.id }}" }, { id: "{{ .groups.child.id }}" }]
