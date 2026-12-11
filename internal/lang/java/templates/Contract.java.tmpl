@@ -33,6 +33,9 @@ public final class Contract {
 {{str "PRODUCTION_BASE_URL" .Endpoints.Production.BaseURL}}
 {{str "PRODUCTION_TOKEN_URL" .Endpoints.Production.TokenURL}}
 {{str "PRODUCTION_USERINFO_ISSUER" .Endpoints.Production.UserInfoIssuer}}
+  // Earlier production token URLs, which credentials issued before PRODUCTION_TOKEN_URL moved
+  // still carry. A token URL under one of them is production's too.
+{{list "PRODUCTION_PREVIOUS_TOKEN_URLS" .Endpoints.Production.PreviousTokenURLs}}
   // Appended to the userinfo issuer's origin.
 {{str "USERINFO_JWKS_PATH" .Endpoints.UserInfoJWKSPath}}
 

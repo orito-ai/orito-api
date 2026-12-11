@@ -16,6 +16,11 @@ endpoints:
     base_url: https://app.orito-api.com
     # The tenant is appended as a path segment: <token_url>/<tenant>.
     token_url: https://auth.orito-api.com/api/oauth2/token
+    # Production token URLs from before the move to orito-api.com. Credentials
+    # issued earlier carry them, so a token URL under one of these is
+    # production's too: same service, same tokens.
+    previous_token_urls:
+      - https://auth.orito.ai/api/oauth2/token
     userinfo_issuer: https://portal.orito.ai/agent/userinfo
   # Appended to the issuer's origin to fetch the requesting-user signing keys.
   userinfo_jwks_path: /.well-known/agent/userinfo/jwks.json

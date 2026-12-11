@@ -9,6 +9,16 @@
 {{const "PRODUCTION_BASE_URL" (q .Endpoints.Production.BaseURL)}}
 {{const "PRODUCTION_TOKEN_URL" (q .Endpoints.Production.TokenURL)}}
 {{const "PRODUCTION_USERINFO_ISSUER" (q .Endpoints.Production.UserInfoIssuer)}}
+/**
+ * Earlier production token URLs, which credentials issued before
+ * PRODUCTION_TOKEN_URL moved still carry. A token URL under one of them is
+ * production's too.
+ */
+export const PRODUCTION_PREVIOUS_TOKEN_URLS: readonly string[] = Object.freeze([
+{{- range .Endpoints.Production.PreviousTokenURLs}}
+  {{q .}},
+{{- end}}
+]);
 /** Appended to the userinfo issuer's origin. */
 {{const "USERINFO_JWKS_PATH" (q .Endpoints.UserInfoJWKSPath)}}
 

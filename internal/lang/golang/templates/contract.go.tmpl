@@ -16,6 +16,13 @@ const (
 	UserInfoJWKSPath = {{q .Endpoints.UserInfoJWKSPath}}
 )
 
+// ProductionPreviousTokenURLs returns earlier production token URLs, which
+// credentials issued before ProductionTokenURL moved still carry. A token URL
+// under one of them is production's too.
+func ProductionPreviousTokenURLs() []string {
+	return []string{ {{- range $i, $u := .Endpoints.Production.PreviousTokenURLs}}{{if $i}}, {{end}}{{q $u}}{{end -}} }
+}
+
 // Transport.
 const (
 	ConnectProtocolVersion = {{q .Transport.ConnectProtocolVersion}}

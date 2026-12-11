@@ -16,6 +16,13 @@ const (
 	UserInfoJWKSPath = "/.well-known/agent/userinfo/jwks.json"
 )
 
+// ProductionPreviousTokenURLs returns earlier production token URLs, which
+// credentials issued before ProductionTokenURL moved still carry. A token URL
+// under one of them is production's too.
+func ProductionPreviousTokenURLs() []string {
+	return []string{"https://auth.orito.ai/api/oauth2/token"}
+}
+
 // Transport.
 const (
 	ConnectProtocolVersion = "1"

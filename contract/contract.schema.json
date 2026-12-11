@@ -46,6 +46,13 @@
             "token_url": {
               "$ref": "#/$defs/httpsURL"
             },
+            "previous_token_urls": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/httpsURL"
+              }
+            },
             "userinfo_issuer": {
               "$ref": "#/$defs/httpsURL"
             }

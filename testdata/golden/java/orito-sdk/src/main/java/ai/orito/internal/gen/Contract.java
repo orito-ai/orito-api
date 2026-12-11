@@ -55,6 +55,10 @@ public final class Contract {
   public static final String PRODUCTION_BASE_URL = "https://app.orito-api.com";
   public static final String PRODUCTION_TOKEN_URL = "https://auth.orito-api.com/api/oauth2/token";
   public static final String PRODUCTION_USERINFO_ISSUER = "https://portal.orito.ai/agent/userinfo";
+  // Earlier production token URLs, which credentials issued before PRODUCTION_TOKEN_URL moved
+  // still carry. A token URL under one of them is production's too.
+  public static final List<String> PRODUCTION_PREVIOUS_TOKEN_URLS =
+      List.of("https://auth.orito.ai/api/oauth2/token");
   // Appended to the userinfo issuer's origin.
   public static final String USERINFO_JWKS_PATH = "/.well-known/agent/userinfo/jwks.json";
 

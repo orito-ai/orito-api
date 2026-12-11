@@ -34,9 +34,12 @@ func (m Millis) Duration() time.Duration { return time.Duration(m) * time.Millis
 
 type Endpoints struct {
 	Production struct {
-		BaseURL        string `yaml:"base_url"`
-		TokenURL       string `yaml:"token_url"`
-		UserInfoIssuer string `yaml:"userinfo_issuer"`
+		BaseURL  string `yaml:"base_url"`
+		TokenURL string `yaml:"token_url"`
+		// PreviousTokenURLs are earlier production token URLs, still carried
+		// by credentials issued before TokenURL moved.
+		PreviousTokenURLs []string `yaml:"previous_token_urls" contract:"may_be_empty"`
+		UserInfoIssuer    string   `yaml:"userinfo_issuer"`
 	} `yaml:"production"`
 	UserInfoJWKSPath string `yaml:"userinfo_jwks_path"`
 }

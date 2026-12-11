@@ -58,6 +58,10 @@ SERVER_REASON_TENANT_SUSPENDED: Final = "TENANT_SUSPENDED"
 PRODUCTION_BASE_URL: Final = "https://app.orito-api.com"
 PRODUCTION_TOKEN_URL: Final = "https://auth.orito-api.com/api/oauth2/token"
 PRODUCTION_USERINFO_ISSUER: Final = "https://portal.orito.ai/agent/userinfo"
+# Earlier production token URLs, which credentials issued before
+# PRODUCTION_TOKEN_URL moved still carry. A token URL under one of them is
+# production's too.
+PRODUCTION_PREVIOUS_TOKEN_URLS: Final = ("https://auth.orito.ai/api/oauth2/token",)
 # Appended to the userinfo issuer's origin.
 USERINFO_JWKS_PATH: Final = "/.well-known/agent/userinfo/jwks.json"
 
