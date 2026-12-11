@@ -10,9 +10,10 @@ messages on the wire, and the constants around them (headers, error codes, retry
 settings). A generator turns it into the internal layer of each SDK. The SDKs' public APIs stay
 hand-written.
 
-**Status:** pre-release. The API is published here but not served yet, and its production
-endpoints in `contract/contract.yaml` will change before the first SDK release. Until v1.0.0, a
-minor release may contain breaking changes.
+**Status:** pre-release. The API is published here but not served yet. Its production endpoints
+in `contract/contract.yaml` are on `orito-api.com`, a domain kept for API clients so that it stays
+put when the product's own domains change. Until v1.0.0, a minor release may contain breaking
+changes.
 
 `orito-sdkgen -lang go|typescript|python|java` generates, for each SDK, the procedure paths and
 limits, the contract constants, and the wire messages with their decoders (and, where the language
@@ -37,7 +38,7 @@ prefix is reserved for them: no other package, public or internal, may use it. `
 generates only their services.
 
 We maintain the protos under `proto/orito/api/` and `proto/orito/sdk/` with the source code of
-the Orito service at `https://api.orito.ai`. After each release of the service, we push them to
+the Orito service at `https://app.orito-api.com`. After each release of the service, we push them to
 `main` here. Before the push, `make accept-protos` regenerates the golden files in
 `testdata/golden` from them and checks the result; the push includes those golden files. The push
 comes before that release is deployed, so `main` can be ahead of the service for a while

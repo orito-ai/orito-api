@@ -9,11 +9,13 @@
 version: 1
 
 endpoints:
-  # The production defaults. Each one is a client option in every SDK.
+  # The production defaults. Each one is a client option in every SDK. API
+  # hosts live on orito-api.com, a domain kept for API clients, so they stay
+  # put when the product's own domains change.
   production:
-    base_url: https://api.orito.ai
+    base_url: https://app.orito-api.com
     # The tenant is appended as a path segment: <token_url>/<tenant>.
-    token_url: https://auth.orito.ai/api/oauth2/token
+    token_url: https://auth.orito-api.com/api/oauth2/token
     userinfo_issuer: https://portal.orito.ai/agent/userinfo
   # Appended to the issuer's origin to fetch the requesting-user signing keys.
   userinfo_jwks_path: /.well-known/agent/userinfo/jwks.json
