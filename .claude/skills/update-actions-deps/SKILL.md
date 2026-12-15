@@ -44,7 +44,12 @@ git checkout -b "$BRANCH" origin/main
 
 Find every `uses:` in `.github/workflows/*.y{a,}ml` and `.github/actions/*/action.y{a,}ml`.
 Skip local actions (`./...`). Parse each into `owner/repo`, the pinned SHA and the
-`# vX.Y.Z` comment.
+`# vX.Y.Z` comment:
+
+```bash
+grep -rhoE 'uses: *[^ ]+@[0-9a-f]{40} # v[^ ]+' .github/workflows/ .github/actions/ 2>/dev/null \
+  | sort | uniq -c
+```
 
 | Category | Pattern | Referencing rule |
 |----------|---------|------------------|
@@ -57,7 +62,14 @@ The tag in the comment is the current version. Build a table of unique
 ## Step 3: Look up the latest eligible versions
 
 The **cutoff** is 72 hours before now, in UTC. A release published after it is not
-eligible: use the newest release on or before it.
+eligible:
+
+```bash
+CUTOFF=$(date -u -d '72 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-72H +%Y-%m-%dT%H:%M:%SZ)
+echo "$CUTOFF"
+```
+
+(The first form is GNU `date`, the second BSD and macOS.)
 
 Run lookups in parallel where possible.
 
@@ -66,22 +78,24 @@ gh api "repos/OWNER/REPO/releases?per_page=30" \
   --jq '.[] | select(.prerelease == false and .draft == false) | "\(.tag_name)\t\(.published_at)"'
 ```
 
-Pick the newest release on or before the cutoff, including a new major version. GitHub
-sets `published_at` when a release is published, so it is the evidence of the
-release's age. A tag alone is not: its tagger and commit dates are set by its author,
-and a new tag can point to an old commit. If the action has no GitHub release for a
-newer version, do not update it: report it as skipped (no verifiable publication
-time).
+Pick the highest version published on or before the cutoff, including a new major
+version. The list is in creation order, not version order: a maintainer can publish a
+patch for an older major after a newer major (`actions/checkout` published v6.1.0 after
+v7.0.1), so compare versions, not positions. GitHub sets `published_at` when a release is
+published, so it is the evidence of the release's age. A tag alone is not: its tagger
+and commit dates are set by its author, and a new tag can point to an old commit. If the
+action has no GitHub release for a newer version, do not update it: report it as
+skipped (no verifiable publication time).
 
 Resolve the chosen tag to a commit:
 
 ```bash
-gh api "repos/OWNER/REPO/git/ref/tags/TAG"
+gh api "repos/OWNER/REPO/git/ref/tags/TAG" --jq '.object.type + " " + .object.sha'
 ```
 
-If `.object.type` is `"tag"` (an annotated tag), dereference it with
-`gh api "repos/OWNER/REPO/git/tags/OBJECT_SHA" --jq '.object.sha'`. If it is
-`"commit"`, use `.object.sha`.
+If the type is `tag` (an annotated tag), dereference it with
+`gh api "repos/OWNER/REPO/git/tags/OBJECT_SHA" --jq '.object.sha'`. If it is `commit`,
+use that SHA.
 
 Also check that the **current** tag still resolves to the pinned SHA. If it does not,
 the tag moved: stop and report it to the user.
@@ -94,7 +108,7 @@ The most important step. Read `references/security-review-guide.md` first.
 https://github.com/OWNER/REPO/compare/CURRENT_REF...TARGET_REF.diff
 ```
 
-Use WebFetch, or `curl -sL` as a fallback. For a diff over 10,000 lines, tell the user
+Use WebFetch, or `curl -fsSL` as a fallback. For a diff over 10,000 lines, tell the user
 that a full review was not possible, and focus on:
 
 1. `action.yml` / `action.yaml` (entry points, inputs, `pre`/`post` steps)
@@ -198,12 +212,12 @@ Breaking changes: <workflow changes made, or "none">
 
 Skipped: <actions not updated, with reasons>
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-authored-by: Claude <noreply@anthropic.com>
 EOF
 )"
 ```
 
-Use the `Co-Authored-By` trailer that `git log` uses.
+Use the `Co-authored-by` trailer that `git log` uses.
 
 ## Step 10: Create the pull request
 

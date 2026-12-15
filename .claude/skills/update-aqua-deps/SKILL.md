@@ -186,7 +186,7 @@ The most important step. Read `references/security-review-guide.md` first.
 https://github.com/OWNER/REPO/compare/CURRENT_TAG...TARGET_TAG.diff
 ```
 
-Use WebFetch, or `curl -sL` as a fallback. For a large diff, focus on build and
+Use WebFetch, or `curl -fsSL` as a fallback. For a large diff, focus on build and
 release scripts, new dependencies, unusual commit messages, and known CVEs or GHSAs.
 Read the release notes of every release in between for changes that affect this
 repository; the review guide lists what to look for in each package.
@@ -353,12 +353,12 @@ Skipped: <items with reasons, or "none">
 
 Code changes: <adaptations to changed CLIs, or "none">
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-authored-by: Claude <noreply@anthropic.com>
 EOF
 )"
 ```
 
-Use the `Co-Authored-By` trailer that `git log` uses.
+Use the `Co-authored-by` trailer that `git log` uses.
 
 ## Step 10: Create the pull request
 

@@ -172,12 +172,12 @@ Update Go to 1.26.11
 <Security fixes in the new patch releases, and for a new go line, what changes for
 users of this module.>
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-authored-by: Claude <noreply@anthropic.com>
 EOF
 )"
 ```
 
-Adjust the `Co-Authored-By` to the convention in `git log`. If Step 6 regenerated
+Adjust the `Co-authored-by` to the convention in `git log`. If Step 6 regenerated
 golden files, commit them on top, for example
 `Regenerate the golden files with go1.26.11`.
 

@@ -88,7 +88,7 @@ grep -nE 'GJF_VERSION|GJF_SHA256|java-version|distribution' .github/workflows/ci
 The **cutoff** is 72 hours before now, in UTC:
 
 ```bash
-CUTOFF=$(date -u -d '72 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+CUTOFF=$(date -u -d '72 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-72H +%Y-%m-%dT%H:%M:%SZ)
 ```
 
 For the validator, find the latest stable version of each package published before
@@ -172,7 +172,7 @@ the upstream diff here:
 https://github.com/OWNER/REPO/compare/CURRENT_TAG...TARGET_TAG.diff
 ```
 
-Use WebFetch, or `curl -sL` as a fallback. For a large diff, focus on build and
+Use WebFetch, or `curl -fsSL` as a fallback. For a large diff, focus on build and
 release scripts, new dependencies, unusual commit messages, and known CVEs or GHSAs.
 
 For the golden-output checkers, the checksums are part of each pin and must equal
@@ -280,12 +280,12 @@ Security review: <summary>
 
 Skipped: <tools with reasons, or "none">
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-authored-by: Claude <noreply@anthropic.com>
 EOF
 )"
 ```
 
-Use the `Co-Authored-By` trailer that `git log` uses.
+Use the `Co-authored-by` trailer that `git log` uses.
 
 ## Step 8: Create the pull request
 
