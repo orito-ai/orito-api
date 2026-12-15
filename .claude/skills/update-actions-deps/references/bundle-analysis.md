@@ -26,12 +26,13 @@ or when source is unavailable, analyze the bundle directly.
      for f in $(grep -E '^[[:space:]]+(main|pre|post):' "$work/$ref/${sub}action.yml" | awk '{print $2}' | tr -d "\"'"); do
        # The path comes from the action under review: it must stay inside the
        # repository, so that it cannot write outside $work.
-       path=$(python3 -c 'import os, sys; print(os.path.normpath(sys.argv[1]))' "$sub$f")
-       case "$path" in
+       # (Not named "path": in zsh that variable is tied to PATH.)
+       entry=$(python3 -c 'import posixpath, sys; print(posixpath.normpath(sys.argv[1]))' "$sub$f")
+       case "$entry" in
          /* | .. | ../*) echo "FAILED: $f leaves the repository at $ref" >&2; continue ;;
        esac
-       mkdir -p "$(dirname "$work/$ref/$path")"
-       curl -fsSL "https://raw.githubusercontent.com/$repo/$ref/$path" -o "$work/$ref/$path" \
+       mkdir -p "$(dirname "$work/$ref/$entry")"
+       curl -fsSL "https://raw.githubusercontent.com/$repo/$ref/$entry" -o "$work/$ref/$entry" \
          || echo "FAILED: $f at $ref" >&2
      done
    done

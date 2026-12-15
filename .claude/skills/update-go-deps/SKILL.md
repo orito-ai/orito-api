@@ -167,7 +167,7 @@ Run these in parallel:
    https://github.com/OWNER/REPO/compare/CURRENT_TAG...TARGET_TAG.diff
    ```
    `golang.org/x/*` modules are mirrored at `github.com/golang/<name>`. Use WebFetch,
-   or `curl -sL` as a fallback. For a diff over 10,000 lines, tell the user that a full
+   or `curl -fsSL` as a fallback. For a diff over 10,000 lines, tell the user that a full
    review was not possible, and focus on:
    - `go.mod` (new dependencies; review each new module too),
    - `init` functions, `os/exec`, network access, file writes outside the caller's
@@ -343,7 +343,7 @@ code, and files that do not belong in the commit.
    indirect versions reviewed before building, and the security summary. If Phase 7
    regenerated golden files, commit them on top, for example
    `Regenerate the golden files with protocompile v0.15.0`. End each message with the
-   `Co-Authored-By` trailer that `git log` uses, and match the style of
+   `Co-authored-by` trailer that `git log` uses, and match the style of
    `git log --oneline -5`.
 3. **Ask the user before pushing and creating the pull request.** Open it as a draft
    unless the user says otherwise:
